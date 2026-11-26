@@ -1,0 +1,39 @@
+.metric-card--seo {
+    margin-bottom: 16px;
+}
+
+#pageInsightsMain #seo-month-picker {
+    width: 206px !important;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+}
+
+
+
+#pageInsightsMain #seo-month-picker select {
+    width: 46%;
+    border: 1px solid gray;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#pageInsightsMain #seo-month-picker button{
+    width: 100%;
+}
+
+
+#seoDetail .metric-icon,
+#seoDetail .metric-icon-box {
+    color: #5b2d91;
+    /* same purple */
+}
+
+#seoDetail .detail-body .detail-metrics-grid-engagement .metric-row .metric-right .metric-right-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-left: 32px;
+    border-left: 1.3px solid #d0d0d0;
+}

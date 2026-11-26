@@ -1,0 +1,28 @@
+.placeholder-page {
+  grid-column: 1/-1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-height: 420px;
+}
+.placeholder-page__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  text-align: center;
+}
+.placeholder-page__icon {
+  font-size: 48px;
+}
+.placeholder-page__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0A1E6A;
+}
+.placeholder-page__body {
+  font-size: 13px;
+  color: #5B6677;
+}

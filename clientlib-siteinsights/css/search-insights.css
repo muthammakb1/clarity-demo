@@ -1,0 +1,114 @@
+.search-insights__tables {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.searches-trend {
+  background-color: #FFFFFF;
+  border: 1px solid #E9EDF3;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  padding: 12px;
+}
+.searches-trend__header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.searches-trend__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+@media (max-width: 1366px) {
+  .searches-trend__title {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1280px) {
+  .searches-trend__title {
+    font-size: 12px;
+  }
+}
+.searches-trend__legend {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+}
+.searches-trend__legend-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  white-space: nowrap;
+}
+.searches-trend__legend-line {
+  position: relative;
+  width: 24px;
+  height: 2px;
+  background-color: #AAB4C5;
+  flex-shrink: 0;
+}
+.searches-trend__legend-line::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: var(--dot-color);
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px var(--dot-color);
+}
+.searches-trend__legend-label {
+  font-size: 11px;
+  color: #5B6677;
+  font-weight: 500;
+}
+@media (max-width: 1366px) {
+  .searches-trend__legend-label {
+    font-size: 10px;
+  }
+}
+.searches-trend__chart-area {
+  height: 188px;
+}
+@media (max-width: 1366px) {
+  .searches-trend__chart-area {
+    height: 132px;
+  }
+}
+@media (max-width: 1280px) {
+  .searches-trend__chart-area {
+    height: 131px;
+  }
+}
+.searches-trend__tooltip {
+  background: #FFFFFF;
+  border: 1px solid #E9EDF3;
+  border-radius: 8px;
+  padding: 8px 12px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+}
+.searches-trend__tooltip-month {
+  font-size: 11px;
+  font-weight: 600;
+  color: #5B6677;
+  margin: 0 0 2px;
+}
+.searches-trend__tooltip-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}

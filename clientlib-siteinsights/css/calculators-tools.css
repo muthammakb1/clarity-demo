@@ -1,0 +1,214 @@
+.calc-page {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.calc-page .data-table__th:last-child,
+.calc-page .data-table__td:last-child {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+
+.conv-journey {
+  background-color: #FFFFFF;
+  border: 1px solid #E9EDF3;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.conv-journey__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.conv-journey__icon-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 8px;
+  background: #FCE7F3;
+  color: #DB2777;
+  flex-shrink: 0;
+}
+.conv-journey__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+.conv-journey__info-icon {
+  color: #AAB4C5;
+}
+.conv-journey__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.conv-journey__row {
+  display: grid;
+  grid-template-columns: 160px 1fr 36px;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 0;
+}
+.conv-journey__name {
+  font-size: 11px;
+  font-weight: 500;
+  color: #111827;
+  white-space: nowrap;
+}
+.conv-journey__bar-track {
+  height: 6px;
+  border-radius: 9999px;
+  background-color: #E9EDF3;
+  overflow: hidden;
+}
+.conv-journey__bar {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: rgb(99, 102, 241);
+  transform-origin: left center;
+  animation: conv-bar-grow 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+}
+@keyframes conv-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.conv-journey__pct {
+  font-size: 11px;
+  font-weight: 600;
+  color: #111827;
+  text-align: right;
+}
+.conv-journey__footer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid #E9EDF3;
+}
+.conv-journey__footer-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #111827;
+}
+.conv-journey__footer-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #3524c7;
+}
+
+.mini-forms-traffic {
+  background-color: #FFFFFF;
+  border: 1px solid #E9EDF3;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.mini-forms-traffic__header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.mini-forms-traffic__title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+.mini-forms-traffic__info-icon {
+  color: #AAB4C5;
+}
+.mini-forms-traffic__body {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 16px;
+}
+.mini-forms-traffic__legend {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mini-forms-traffic__legend-item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+}
+.mini-forms-traffic__dot {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+.mini-forms-traffic__legend-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: #111827;
+}
+.mini-forms-traffic__stats {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  background: #EEF2FF;
+  border-radius: 8px;
+  padding: 8px 12px;
+  margin-top: auto;
+}
+.mini-forms-traffic__stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mini-forms-traffic__stat-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: #5B6677;
+}
+.mini-forms-traffic__stat-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #111827;
+}
+.mini-forms-traffic__stat-divider {
+  width: 1px;
+  height: 28px;
+  background: #E9EDF3;
+  margin: 0 12px;
+  flex-shrink: 0;
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Site Insights Dashboard" />
+    <title>Blogs Performance — Site Insights — Asian Paints</title>
+    <link rel="icon" href="images/ap-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/blogs-performance.css" />
+    <script>
+      /* Apply the saved sidebar state before first paint (no slide animation on page load). */
+      try { if (localStorage.getItem('si-sidebar-collapsed') === '1') document.documentElement.className += ' si-sidebar-collapsed'; } catch (e) {}
+      document.documentElement.className += ' si-preload';
+    </script>
+  </head>
+  <body data-page="blogs-performance">
+    <div class="dashboard-layout">
+    <aside class="sidebar">
+      <!-- Brand -->
+      <div class="sidebar__brand">
+        <img src="images/ap-logo.png" alt="Asian Paints" class="sidebar__logo" />
+        <span class="sidebar__brand-name">asianpaints</span>
+      </div>
+
+      <!-- Main navigation -->
+      <nav class="sidebar__nav" aria-label="Main navigation">
+        <ul>
+          <li>
+            <a href="index.html" class="sidebar__nav-item" data-label="Executive Summary">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-layout-dashboard" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg></span>
+              <span class="sidebar__nav-label">Executive Summary</span>
+            </a>
+          </li>
+          <li>
+            <a href="traffic-overview.html" class="sidebar__nav-item" data-label="Traffic Overview">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-chart-column" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg></span>
+              <span class="sidebar__nav-label">Traffic Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="search-insights.html" class="sidebar__nav-item" data-label="Search Insights">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>
+              <span class="sidebar__nav-label">Search Insights</span>
+            </a>
+          </li>
+          <li>
+            <a href="channel-campaign-geo.html" class="sidebar__nav-item" data-label="Channel, Campaign &amp; GEO">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-network" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></svg></span>
+              <span class="sidebar__nav-label">Channel, Campaign &amp; GEO</span>
+            </a>
+          </li>
+          <li>
+            <a href="calculators-tools.html" class="sidebar__nav-item" data-label="Calculators &amp; Tools">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-calculator" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /><line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" /></svg></span>
+              <span class="sidebar__nav-label">Calculators &amp; Tools</span>
+            </a>
+          </li>
+          <li>
+            <a href="blogs-performance.html" class="sidebar__nav-item sidebar__nav-item--active" data-label="Blogs Performance" aria-current="page">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-newspaper" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5" /><path d="M18 14h-8" /><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /><rect width="8" height="4" x="10" y="6" rx="1" /></svg></span>
+              <span class="sidebar__nav-label">Blogs Performance</span>
+            </a>
+          </li>
+          <li>
+            <a href="settings.html" class="sidebar__nav-item" data-label="Settings">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></span>
+              <span class="sidebar__nav-label">Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Logout -->
+      <div class="sidebar__footer">
+        <button type="button" class="sidebar__nav-item sidebar__nav-item--logout" data-label="Logout">
+          <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg></span>
+          <span class="sidebar__nav-label">Logout</span>
+        </button>
+      </div>
+
+      <!-- Collapse notch -->
+      <button type="button" class="sidebar__notch" aria-label="Collapse sidebar">
+        <span class="sidebar__notch-icon sidebar__notch-icon--collapse"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></span>
+        <span class="sidebar__notch-icon sidebar__notch-icon--expand"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span>
+      </button>
+    </aside>
+
+    <div class="dashboard-layout__main">
+      <header class="header">
+        <!-- Left — product name + page title + subtitle -->
+        <div class="header__brand">
+          <span class="header__product-name">Site Insights</span>
+          <h1 class="header__title">Blogs Performance</h1>
+          <p class="header__subtitle">Track engagement and reach across blog content</p>
+        </div>
+
+        <!-- Right — date picker + download -->
+        <div class="header__controls">
+          <div class="drp">
+            <button type="button" class="drp__trigger" aria-expanded="false" aria-haspopup="true">
+              <svg class="lucide lucide-calendar-days drp__cal-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></svg>
+              <span class="drp__label"></span>
+              <svg class="lucide lucide-chevron-down drp__chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="drp__panel" role="dialog" aria-label="Select date range" hidden>
+              <ul class="drp__presets">
+                <li><button type="button" class="drp__preset-btn" data-preset="last7">Last 7 days</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="last30">Last 30 days</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="last90">Last 90 days</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="thisMonth">This month</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="lastMonth">Last month</button></li>
+              </ul>
+              <div class="drp__custom">
+                <label class="drp__field">
+                  <span class="drp__field-label">From</span>
+                  <input type="date" class="drp__input drp__input--start" />
+                </label>
+                <span class="drp__sep">&rarr;</span>
+                <label class="drp__field">
+                  <span class="drp__field-label">To</span>
+                  <input type="date" class="drp__input drp__input--end" />
+                </label>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="header__download-btn">
+            <svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+            Download Report
+          </button>
+        </div>
+      </header>
+      <main class="dashboard-layout__content">
+        <div class="blogs-page">
+          <div class="blogs-page__section">
+            <div class="blogs-page__header">
+              <span class="blogs-page__icon-wrap" style="background: #CCEFEE; color: #1CB5B2;"><svg class="lucide lucide-book-open" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v16" /><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg></span>
+              <h2 class="blogs-page__title">Top 10 Blogs</h2>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead class="data-table__head"><tr><th class="data-table__th" scope="col">#</th><th class="data-table__th" scope="col">Title</th><th class="data-table__th" scope="col">Visits</th><th class="data-table__th" scope="col">Categories</th><th class="data-table__th" scope="col">Conversion</th></tr></thead>
+                <tbody class="data-table__body">
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">1</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="What is Colour Psychology in Home Painting?">What is Colour Psychology in Home Painting?</span></td><td class="data-table__td">45.2K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #FFEDD5; color: #C2410C;">Colour Ideas</span></td><td class="data-table__td">3.24%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">2</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="Top 10 Royal Blue Colour Combinations for Your Home">Top 10 Royal Blue Colour Combinations for Your Home</span></td><td class="data-table__td">32.8K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #FFEDD5; color: #C2410C;">Colour Ideas</span></td><td class="data-table__td">2.91%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">3</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="How to Choose the Right Paint Finish for Your Walls">How to Choose the Right Paint Finish for Your Walls</span></td><td class="data-table__td">28.6K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #E0F2FE; color: #0284C7;">Painting Tips</span></td><td class="data-table__td">2.48%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">4</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="Best Wall Colours for Small Rooms to Make Them Look Bigger">Best Wall Colours for Small Rooms to Make Them Look Bigger</span></td><td class="data-table__td">24.1K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #FFEDD5; color: #C2410C;">Colour Ideas</span></td><td class="data-table__td">2.35%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">5</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="How to Paint Your Home Like a Professional">How to Paint Your Home Like a Professional</span></td><td class="data-table__td">21.7K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #E0F2FE; color: #0284C7;">Painting Tips</span></td><td class="data-table__td">2.18%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">6</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="Latest Exterior Paint Trends for 2024">Latest Exterior Paint Trends for 2024</span></td><td class="data-table__td">18.9K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #DCFCE7; color: #16A34A;">Trends</span></td><td class="data-table__td">1.92%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">7</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="Why Primer is Important Before Painting Walls?">Why Primer is Important Before Painting Walls?</span></td><td class="data-table__td">16.4K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #E0F2FE; color: #0284C7;">Painting Tips</span></td><td class="data-table__td">1.78%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">8</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="Top 10 Neutral Wall Colours for a Timeless Home">Top 10 Neutral Wall Colours for a Timeless Home</span></td><td class="data-table__td">14.2K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #FFEDD5; color: #C2410C;">Colour Ideas</span></td><td class="data-table__td">1.63%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">9</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="Asian Paints Royale Play Range – Full Review">Asian Paints Royale Play Range – Full Review</span></td><td class="data-table__td">12.7K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #EDE9FE; color: #7C3AED;">Product Review</span></td><td class="data-table__td">1.54%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__rank">10</span></td><td class="data-table__td"><span class="blogs-page__title-cell" title="How to Maintain Your Walls for Long-Lasting Beauty">How to Maintain Your Walls for Long-Lasting Beauty</span></td><td class="data-table__td">11.3K</td><td class="data-table__td"><span class="blogs-page__badge" style="background: #FFF1F2; color: #E11D48;">Home Care</span></td><td class="data-table__td">1.42%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="blogs-page__section blogs-page__section--categories">
+            <div class="blogs-page__header">
+              <span class="blogs-page__icon-wrap" style="background: #DCFCE7; color: #16A34A;"><svg class="lucide lucide-trending-up" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></svg></span>
+              <h2 class="blogs-page__title">Top 10 Blog Categories</h2>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead class="data-table__head"><tr><th class="data-table__th" scope="col">Category</th><th class="data-table__th" scope="col">Visits</th><th class="data-table__th" scope="col">% of Total</th><th class="data-table__th" scope="col">Conversion</th></tr></thead>
+                <tbody class="data-table__body">
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Colour Ideas</span></td><td class="data-table__td">156.2K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 80px;"></span><span class="blogs-page__bar-label">32.5%</span></span></td><td class="data-table__td">2.65%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Painting Tips</span></td><td class="data-table__td">128.7K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 65.9155px;"></span><span class="blogs-page__bar-label">26.8%</span></span></td><td class="data-table__td">2.31%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Trends</span></td><td class="data-table__td">68.4K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 35.032px;"></span><span class="blogs-page__bar-label">14.2%</span></span></td><td class="data-table__td">2.09%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Product Review</span></td><td class="data-table__td">45.6K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 23.3547px;"></span><span class="blogs-page__bar-label">9.5%</span></span></td><td class="data-table__td">1.88%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Home Decor</span></td><td class="data-table__td">30.7K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 15.7234px;"></span><span class="blogs-page__bar-label">6.4%</span></span></td><td class="data-table__td">1.76%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Home Care</span></td><td class="data-table__td">18.9K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 9.6799px;"></span><span class="blogs-page__bar-label">3.9%</span></span></td><td class="data-table__td">1.62%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Sustainability</span></td><td class="data-table__td">12.8K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 6.5557px;"></span><span class="blogs-page__bar-label">2.7%</span></span></td><td class="data-table__td">1.48%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">DIY Ideas</span></td><td class="data-table__td">9.3K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 4.7631px;"></span><span class="blogs-page__bar-label">1.9%</span></span></td><td class="data-table__td">1.39%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Expert Advice</span></td><td class="data-table__td">7.1K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 3.6364px;"></span><span class="blogs-page__bar-label">1.5%</span></span></td><td class="data-table__td">1.31%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td"><span class="blogs-page__cat-name-text">Offers &amp; Updates</span></td><td class="data-table__td">5.2K</td><td class="data-table__td"><span class="blogs-page__bar-cell"><span class="blogs-page__bar" style="width: 2.6633px;"></span><span class="blogs-page__bar-label">1.1%</span></span></td><td class="data-table__td">1.24%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    </div>
+
+    <!-- Toasts (bottom-right) -->
+    <div class="toaster" aria-live="polite"></div>
+
+    <script src="js/vendor/jquery.min.js"></script>
+    <script src="js/vendor/html2canvas.min.js"></script>
+    <script src="js/vendor/jspdf.umd.min.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>

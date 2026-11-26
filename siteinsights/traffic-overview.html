@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Site Insights Dashboard" />
+    <title>Traffic Overview — Site Insights — Asian Paints</title>
+    <link rel="icon" href="images/ap-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/main.css" />
+    <link rel="stylesheet" href="css/traffic-overview.css" />
+    <script>
+      /* Apply the saved sidebar state before first paint (no slide animation on page load). */
+      try { if (localStorage.getItem('si-sidebar-collapsed') === '1') document.documentElement.className += ' si-sidebar-collapsed'; } catch (e) {}
+      document.documentElement.className += ' si-preload';
+    </script>
+  </head>
+  <body data-page="traffic-overview">
+    <div class="dashboard-layout">
+    <aside class="sidebar">
+      <!-- Brand -->
+      <div class="sidebar__brand">
+        <img src="images/ap-logo.png" alt="Asian Paints" class="sidebar__logo" />
+        <span class="sidebar__brand-name">asianpaints</span>
+      </div>
+
+      <!-- Main navigation -->
+      <nav class="sidebar__nav" aria-label="Main navigation">
+        <ul>
+          <li>
+            <a href="index.html" class="sidebar__nav-item" data-label="Executive Summary">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-layout-dashboard" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg></span>
+              <span class="sidebar__nav-label">Executive Summary</span>
+            </a>
+          </li>
+          <li>
+            <a href="traffic-overview.html" class="sidebar__nav-item sidebar__nav-item--active" data-label="Traffic Overview" aria-current="page">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-chart-column" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg></span>
+              <span class="sidebar__nav-label">Traffic Overview</span>
+            </a>
+          </li>
+          <li>
+            <a href="search-insights.html" class="sidebar__nav-item" data-label="Search Insights">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-search" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></svg></span>
+              <span class="sidebar__nav-label">Search Insights</span>
+            </a>
+          </li>
+          <li>
+            <a href="channel-campaign-geo.html" class="sidebar__nav-item" data-label="Channel, Campaign &amp; GEO">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-network" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></svg></span>
+              <span class="sidebar__nav-label">Channel, Campaign &amp; GEO</span>
+            </a>
+          </li>
+          <li>
+            <a href="calculators-tools.html" class="sidebar__nav-item" data-label="Calculators &amp; Tools">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-calculator" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="16" height="20" x="4" y="2" rx="2" /><line x1="8" x2="16" y1="6" y2="6" /><line x1="16" x2="16" y1="14" y2="18" /><path d="M16 10h.01" /><path d="M12 10h.01" /><path d="M8 10h.01" /><path d="M12 14h.01" /><path d="M8 14h.01" /><path d="M12 18h.01" /><path d="M8 18h.01" /></svg></span>
+              <span class="sidebar__nav-label">Calculators &amp; Tools</span>
+            </a>
+          </li>
+          <li>
+            <a href="blogs-performance.html" class="sidebar__nav-item" data-label="Blogs Performance">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-newspaper" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18h-5" /><path d="M18 14h-8" /><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2" /><rect width="8" height="4" x="10" y="6" rx="1" /></svg></span>
+              <span class="sidebar__nav-label">Blogs Performance</span>
+            </a>
+          </li>
+          <li>
+            <a href="settings.html" class="sidebar__nav-item" data-label="Settings">
+              <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-settings" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /><circle cx="12" cy="12" r="3" /></svg></span>
+              <span class="sidebar__nav-label">Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Logout -->
+      <div class="sidebar__footer">
+        <button type="button" class="sidebar__nav-item sidebar__nav-item--logout" data-label="Logout">
+          <span class="sidebar__nav-icon" aria-hidden="true"><svg class="lucide lucide-log-out" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 17 5-5-5-5" /><path d="M21 12H9" /><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /></svg></span>
+          <span class="sidebar__nav-label">Logout</span>
+        </button>
+      </div>
+
+      <!-- Collapse notch -->
+      <button type="button" class="sidebar__notch" aria-label="Collapse sidebar">
+        <span class="sidebar__notch-icon sidebar__notch-icon--collapse"><svg class="lucide lucide-chevron-left" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg></span>
+        <span class="sidebar__notch-icon sidebar__notch-icon--expand"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span>
+      </button>
+    </aside>
+
+    <div class="dashboard-layout__main">
+      <header class="header">
+        <!-- Left — product name + page title + subtitle -->
+        <div class="header__brand">
+          <span class="header__product-name">Site Insights</span>
+          <h1 class="header__title">Traffic Overview</h1>
+          <p class="header__subtitle">Understand your website traffic performance</p>
+        </div>
+
+        <!-- Right — date picker + download -->
+        <div class="header__controls">
+          <div class="drp">
+            <button type="button" class="drp__trigger" aria-expanded="false" aria-haspopup="true">
+              <svg class="lucide lucide-calendar-days drp__cal-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v3" /><path d="M16 2v3" /><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M3 9h18" /><path d="M8 13h.01" /><path d="M12 13h.01" /><path d="M16 13h.01" /><path d="M8 17h.01" /><path d="M12 17h.01" /><path d="M16 17h.01" /></svg>
+              <span class="drp__label"></span>
+              <svg class="lucide lucide-chevron-down drp__chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div class="drp__panel" role="dialog" aria-label="Select date range" hidden>
+              <ul class="drp__presets">
+                <li><button type="button" class="drp__preset-btn" data-preset="last7">Last 7 days</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="last30">Last 30 days</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="last90">Last 90 days</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="thisMonth">This month</button></li>
+                <li><button type="button" class="drp__preset-btn" data-preset="lastMonth">Last month</button></li>
+              </ul>
+              <div class="drp__custom">
+                <label class="drp__field">
+                  <span class="drp__field-label">From</span>
+                  <input type="date" class="drp__input drp__input--start" />
+                </label>
+                <span class="drp__sep">&rarr;</span>
+                <label class="drp__field">
+                  <span class="drp__field-label">To</span>
+                  <input type="date" class="drp__input drp__input--end" />
+                </label>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="header__download-btn">
+            <svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
+            Download Report
+          </button>
+        </div>
+      </header>
+      <main class="dashboard-layout__content">
+        <section class="kpi-cards" aria-label="Traffic overview metrics">
+          <div class="kpi-card" data-id="visits" data-live="true">
+            <div class="kpi-card__header">
+              <span class="kpi-card__icon-wrap" aria-hidden="true" style="background-color: #FFFBEB; color: #D97706;"><svg class="lucide lucide-users" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span>
+              <span class="kpi-card__label">Visits</span>
+            </div>
+            <div class="kpi-card__value-shimmer" aria-hidden="true"></div>
+            <p class="kpi-card__value" hidden>5M</p>
+            <div class="kpi-card__spark" aria-hidden="true"><svg viewBox="0 0 300 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="spark-fill-7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4B3FE4" stop-opacity="0.18"/><stop offset="100%" stop-color="#4B3FE4" stop-opacity="0"/></linearGradient></defs><polygon points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22 300,80 0,80" fill="url(#spark-fill-7)"/><polyline points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22" fill="none" stroke="#4B3FE4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="kpi-card" data-id="unique-visitors" data-live="true">
+            <div class="kpi-card__header">
+              <span class="kpi-card__icon-wrap" aria-hidden="true" style="background-color: #ECFDF5; color: #059669;"><svg class="lucide lucide-user" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" /></svg></span>
+              <span class="kpi-card__label">Unique Visitors</span>
+            </div>
+            <div class="kpi-card__value-shimmer" aria-hidden="true"></div>
+            <p class="kpi-card__value" hidden>4.2M</p>
+            <div class="kpi-card__spark" aria-hidden="true"><svg viewBox="0 0 300 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="spark-fill-8" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4B3FE4" stop-opacity="0.18"/><stop offset="100%" stop-color="#4B3FE4" stop-opacity="0"/></linearGradient></defs><polygon points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22 300,80 0,80" fill="url(#spark-fill-8)"/><polyline points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22" fill="none" stroke="#4B3FE4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="kpi-card" data-id="new-visitors">
+            <div class="kpi-card__header">
+              <span class="kpi-card__icon-wrap" aria-hidden="true" style="background-color: #F7FEE7; color: #65A30D;"><svg class="lucide lucide-user-round-plus" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6" /><circle cx="10" cy="8" r="5" /><path d="M19 16v6" /><path d="M22 19h-6" /></svg></span>
+              <span class="kpi-card__label">New Visitors</span>
+            </div>
+            <div class="kpi-card__value-shimmer" aria-hidden="true" hidden></div>
+            <p class="kpi-card__value">72%</p>
+            <div class="kpi-card__spark" aria-hidden="true"><svg viewBox="0 0 300 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="spark-fill-9" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4B3FE4" stop-opacity="0.18"/><stop offset="100%" stop-color="#4B3FE4" stop-opacity="0"/></linearGradient></defs><polygon points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22 300,80 0,80" fill="url(#spark-fill-9)"/><polyline points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22" fill="none" stroke="#4B3FE4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="kpi-card" data-id="returning-visitors">
+            <div class="kpi-card__header">
+              <span class="kpi-card__icon-wrap" aria-hidden="true" style="background-color: #EDE9FE; color: #7C3AED;"><svg class="lucide lucide-refresh-ccw" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" /><path d="M16 16h5v5" /></svg></span>
+              <span class="kpi-card__label">Returning Visitors</span>
+            </div>
+            <div class="kpi-card__value-shimmer" aria-hidden="true" hidden></div>
+            <p class="kpi-card__value">28%</p>
+            <div class="kpi-card__spark" aria-hidden="true"><svg viewBox="0 0 300 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="spark-fill-10" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4B3FE4" stop-opacity="0.18"/><stop offset="100%" stop-color="#4B3FE4" stop-opacity="0"/></linearGradient></defs><polygon points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22 300,80 0,80" fill="url(#spark-fill-10)"/><polyline points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22" fill="none" stroke="#4B3FE4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="kpi-card" data-id="pages-per-session">
+            <div class="kpi-card__header">
+              <span class="kpi-card__icon-wrap" aria-hidden="true" style="background-color: #FCE7F3; color: #DB2777;"><svg class="lucide lucide-file-text" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg></span>
+              <span class="kpi-card__label">Pages / Session</span>
+            </div>
+            <div class="kpi-card__value-shimmer" aria-hidden="true" hidden></div>
+            <p class="kpi-card__value">2.45</p>
+            <div class="kpi-card__spark" aria-hidden="true"><svg viewBox="0 0 300 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="spark-fill-11" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4B3FE4" stop-opacity="0.18"/><stop offset="100%" stop-color="#4B3FE4" stop-opacity="0"/></linearGradient></defs><polygon points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22 300,80 0,80" fill="url(#spark-fill-11)"/><polyline points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22" fill="none" stroke="#4B3FE4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+          <div class="kpi-card" data-id="bounce-rate" data-live="true">
+            <div class="kpi-card__header">
+              <span class="kpi-card__icon-wrap" aria-hidden="true" style="background-color: #FFF1F2; color: #E11D48;"><svg class="lucide lucide-clock-3" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 6v6h4" /></svg></span>
+              <span class="kpi-card__label">Bounce Rate</span>
+            </div>
+            <div class="kpi-card__value-shimmer" aria-hidden="true"></div>
+            <p class="kpi-card__value" hidden>59.5%</p>
+            <div class="kpi-card__spark" aria-hidden="true"><svg viewBox="0 0 300 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="spark-fill-12" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4B3FE4" stop-opacity="0.18"/><stop offset="100%" stop-color="#4B3FE4" stop-opacity="0"/></linearGradient></defs><polygon points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22 300,80 0,80" fill="url(#spark-fill-12)"/><polyline points="0,52 20,38 40,58 65,28 88,36 108,52 128,44 148,56 175,18 200,34 220,32 242,44 262,30 280,46 300,22" fill="none" stroke="#4B3FE4" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+          </div>
+        </section>
+        <div class="traffic-overview__charts">
+          <div class="donut-chart-card">
+            <div class="donut-chart-card__title-row">
+              <h2 class="donut-chart-card__title">Traffic by Channel</h2>
+              <svg class="lucide lucide-info donut-chart-card__info-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+            </div>
+            <div class="donut-chart-card__body">
+              <div class="donut-chart-card__chart-wrap" id="channel-donut"></div>
+              <ul class="donut-chart-card__legend">
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #6C63FF;"></span>
+                <span class="donut-chart-card__legend-name">Organic Search</span>
+                <span class="donut-chart-card__legend-stat">41% <span class="donut-chart-card__legend-visits">(1.7M)</span></span>
+              </li>
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #FF5BA6;"></span>
+                <span class="donut-chart-card__legend-name">Direct</span>
+                <span class="donut-chart-card__legend-stat">26% <span class="donut-chart-card__legend-visits">(1.1M)</span></span>
+              </li>
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #FF9F40;"></span>
+                <span class="donut-chart-card__legend-name">Paid Search</span>
+                <span class="donut-chart-card__legend-stat">17% <span class="donut-chart-card__legend-visits">(720K)</span></span>
+              </li>
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #1CB5B2;"></span>
+                <span class="donut-chart-card__legend-name">Social</span>
+                <span class="donut-chart-card__legend-stat">9% <span class="donut-chart-card__legend-visits">(360K)</span></span>
+              </li>
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #34C759;"></span>
+                <span class="donut-chart-card__legend-name">Referral</span>
+                <span class="donut-chart-card__legend-stat">6% <span class="donut-chart-card__legend-visits">(240K)</span></span>
+              </li>
+              </ul>
+            </div>
+          </div>
+          <div class="donut-chart-card">
+            <div class="donut-chart-card__title-row">
+              <h2 class="donut-chart-card__title">Traffic by Device</h2>
+              <svg class="lucide lucide-info donut-chart-card__info-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>
+            </div>
+            <div class="donut-chart-card__body">
+              <div class="donut-chart-card__chart-wrap" id="device-donut"></div>
+              <ul class="donut-chart-card__legend">
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #6C63FF;"></span>
+                <span class="donut-chart-card__legend-name">Mobile</span>
+                <span class="donut-chart-card__legend-stat">69% <span class="donut-chart-card__legend-visits">(2.9M)</span></span>
+              </li>
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #1CB5B2;"></span>
+                <span class="donut-chart-card__legend-name">Desktop</span>
+                <span class="donut-chart-card__legend-stat">23% <span class="donut-chart-card__legend-visits">(1.0M)</span></span>
+              </li>
+              <li class="donut-chart-card__legend-item">
+                <span class="donut-chart-card__legend-dot" style="background-color: #4B5563;"></span>
+                <span class="donut-chart-card__legend-name">Tablet</span>
+                <span class="donut-chart-card__legend-stat">8% <span class="donut-chart-card__legend-visits">(320K)</span></span>
+              </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <div class="traffic-overview__bottom">
+          <div class="top-pages-table">
+            <div class="top-pages-table__header">
+              <div class="top-pages-table__title-group">
+                <span class="top-pages-table__icon-wrap" aria-hidden="true" style="background-color: #F0FDFA; color: #0D9488;"><svg class="lucide lucide-globe" xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></svg></span>
+                <h2 class="top-pages-table__title">Top Landing Pages</h2>
+              </div>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead class="data-table__head"><tr><th class="data-table__th" scope="col">Landing Page</th><th class="data-table__th" scope="col">Visits</th><th class="data-table__th" scope="col">% of Total</th><th class="data-table__th" scope="col">Bounce Rate</th></tr></thead>
+                <tbody class="data-table__body">
+                  <tr class="data-table__row"><td class="data-table__td">/</td><td class="data-table__td">650K</td><td class="data-table__td">14.8%</td><td class="data-table__td">32%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/colour-catalogue</td><td class="data-table__td">550K</td><td class="data-table__td">12.4%</td><td class="data-table__td">28%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/safe-painting-service</td><td class="data-table__td">430K</td><td class="data-table__td">10.0%</td><td class="data-table__td">29%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/products</td><td class="data-table__td">340K</td><td class="data-table__td">8.4%</td><td class="data-table__td">27%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/paint-calculator</td><td class="data-table__td">280K</td><td class="data-table__td">6.7%</td><td class="data-table__td">31%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/find-a-dealer</td><td class="data-table__td">210K</td><td class="data-table__td">5.2%</td><td class="data-table__td">35%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/about-us</td><td class="data-table__td">180K</td><td class="data-table__td">4.4%</td><td class="data-table__td">40%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/careers</td><td class="data-table__td">145K</td><td class="data-table__td">3.6%</td><td class="data-table__td">38%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/contact-us</td><td class="data-table__td">120K</td><td class="data-table__td">2.9%</td><td class="data-table__td">42%</td></tr>
+                  <tr class="data-table__row"><td class="data-table__td">/blog</td><td class="data-table__td">98K</td><td class="data-table__td">2.4%</td><td class="data-table__td">45%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="top-cities-map">
+            <div class="top-cities-map__header">
+              <h2 class="top-cities-map__title">Top Cities by Users</h2>
+            </div>
+            <div class="top-cities-map__body">
+              <ol class="top-cities-map__list">
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #6C63FF;"></span>
+                <span class="top-cities-map__name">Mumbai</span>
+                <span class="top-cities-map__pct">10.2%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #FF5BA6;"></span>
+                <span class="top-cities-map__name">Bengaluru</span>
+                <span class="top-cities-map__pct">8.9%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #FF9F40;"></span>
+                <span class="top-cities-map__name">Delhi</span>
+                <span class="top-cities-map__pct">7.6%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #1CB5B2;"></span>
+                <span class="top-cities-map__name">Pune</span>
+                <span class="top-cities-map__pct">5.7%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #34C759;"></span>
+                <span class="top-cities-map__name">Hyderabad</span>
+                <span class="top-cities-map__pct">5.1%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #8B5CF6;"></span>
+                <span class="top-cities-map__name">Chennai</span>
+                <span class="top-cities-map__pct">4.3%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #3B82F6;"></span>
+                <span class="top-cities-map__name">Kolkata</span>
+                <span class="top-cities-map__pct">3.8%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #F59E0B;"></span>
+                <span class="top-cities-map__name">Ahmedabad</span>
+                <span class="top-cities-map__pct">3.2%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #10B981;"></span>
+                <span class="top-cities-map__name">Jaipur</span>
+                <span class="top-cities-map__pct">2.9%</span>
+              </li>
+              <li class="top-cities-map__item">
+                <span class="top-cities-map__color-dot" style="background-color: #EC4899;"></span>
+                <span class="top-cities-map__name">Surat</span>
+                <span class="top-cities-map__pct">2.4%</span>
+              </li>
+              </ol>
+              <div class="top-cities-map__map-wrap" id="cities-map"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    </div>
+
+    <!-- Toasts (bottom-right) -->
+    <div class="toaster" aria-live="polite"></div>
+
+    <script src="js/vendor/jquery.min.js"></script>
+    <script src="js/vendor/html2canvas.min.js"></script>
+    <script src="js/vendor/jspdf.umd.min.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/india-map.js"></script>
+    <script src="js/traffic-overview.js"></script>
+  </body>
+</html>

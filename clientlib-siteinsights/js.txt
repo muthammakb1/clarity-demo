@@ -1,0 +1,7 @@
+#base=js
+vendor/jquery.min.js
+vendor/html2canvas.min.js
+vendor/jspdf.umd.min.js
+main.js
+charts.js
+executive-summary.js
