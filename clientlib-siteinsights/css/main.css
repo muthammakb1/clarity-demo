@@ -829,11 +829,24 @@ pre {
   transition: none !important;
 }
 
-/* Nav items are links here (one HTML file per page) — keep the button look */
-a.sidebar__nav-item,
-a.sidebar__nav-item:hover {
+/* Nav items are buttons that switch the in-page view (no links, so the URL
+   never changes and AEM's link checker has nothing to strip). */
+.sidebar__nav li {
+  list-style: none;
+  margin: 0 0 2px;
+}
+button.sidebar__nav-item {
+  font-family: inherit;
+  line-height: inherit;
   text-decoration: none;
   color: #fff;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Views — only the active one is shown (beats .dashboard-layout__content's grid) */
+.si-view[hidden] {
+  display: none !important;
 }
 
 /* Collapsed sidebar — React removed these nodes; here they are hidden.

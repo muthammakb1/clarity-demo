@@ -19,28 +19,31 @@
     return v >= 1000 ? Math.round(v / 1000) + 'K' : String(v);
   }
 
+  // Draw when the view is first shown (charts can't measure hidden containers)
   $(function () {
-    SI.charts.area('#searches-chart', TREND_DATA, {
-      xTicks: [0, 4, 8],
-      xTickLabel: function (v) { return MONTH_LABELS[v] || ''; },
-      yTickLabel: formatK,
-      stroke: '#7C3AED',
-      strokeWidth: 2.5,
-      gradient: [['0%', '#A5B4FC', 0.5], ['60%', '#C4B5FD', 0.18], ['100%', '#E0E7FF', 0]],
-      dot: function (i) {
-        if (i % 4 === 0) {
-          return { r: 5, halo: 10, fill: MONTH_COLORS[Math.floor(i / 4)], strokeWidth: 2 };
+    SI.onView('search-insights', function () {
+      SI.charts.area('#searches-chart', TREND_DATA, {
+        xTicks: [0, 4, 8],
+        xTickLabel: function (v) { return MONTH_LABELS[v] || ''; },
+        yTickLabel: formatK,
+        stroke: '#7C3AED',
+        strokeWidth: 2.5,
+        gradient: [['0%', '#A5B4FC', 0.5], ['60%', '#C4B5FD', 0.18], ['100%', '#E0E7FF', 0]],
+        dot: function (i) {
+          if (i % 4 === 0) {
+            return { r: 5, halo: 10, fill: MONTH_COLORS[Math.floor(i / 4)], strokeWidth: 2 };
+          }
+          return { r: 3, fill: '#8B5CF6', strokeWidth: 1.5 };
+        },
+        activeDot: { r: 6, fill: '#FF5BA6' },
+        tooltip: function (d) {
+          var month = MONTH_LABELS[d.x];
+          return '<div class="searches-trend__tooltip">' +
+            (month ? '<p class="searches-trend__tooltip-month">' + month + '</p>' : '') +
+            '<p class="searches-trend__tooltip-val">' + d.y.toLocaleString() + ' searches</p>' +
+            '</div>';
         }
-        return { r: 3, fill: '#8B5CF6', strokeWidth: 1.5 };
-      },
-      activeDot: { r: 6, fill: '#FF5BA6' },
-      tooltip: function (d) {
-        var month = MONTH_LABELS[d.x];
-        return '<div class="searches-trend__tooltip">' +
-          (month ? '<p class="searches-trend__tooltip-month">' + month + '</p>' : '') +
-          '<p class="searches-trend__tooltip-val">' + d.y.toLocaleString() + ' searches</p>' +
-          '</div>';
-      }
+      });
     });
   });
 })(jQuery);

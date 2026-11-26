@@ -57,10 +57,13 @@
     $('#cities-map').html(svg.join(''));
   }
 
+  // Draw when the view is first shown (charts can't measure hidden containers)
   $(function () {
-    var opts = { size: 130, innerRadius: 38, outerRadius: 62, minLabel: 12 };
-    SI.charts.donut('#channel-donut', CHANNEL_DATA, opts);
-    SI.charts.donut('#device-donut', DEVICE_DATA, opts);
-    renderMap();
+    SI.onView('traffic-overview', function () {
+      var opts = { size: 130, innerRadius: 38, outerRadius: 62, minLabel: 12 };
+      SI.charts.donut('#channel-donut', CHANNEL_DATA, opts);
+      SI.charts.donut('#device-donut', DEVICE_DATA, opts);
+      renderMap();
+    });
   });
 })(jQuery);

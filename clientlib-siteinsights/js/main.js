@@ -1,7 +1,8 @@
 /**
  * Site Insights — shared behaviour for every page (jQuery).
  *
- *  - Sidebar collapse / expand (state remembered across pages)
+ *  - Sidebar collapse / expand (state remembered across visits)
+ *  - Sidebar tabs switch the visible view in-page (URL never changes)
  *  - Date range picker (presets + custom From/To; shared across pages)
  *  - KPI "loading" shimmer whenever the date range changes
  *  - Toast notifications (react-hot-toast look & motion)
@@ -126,6 +127,67 @@
       apply(collapsed);
       storageSet('localStorage', STORAGE_SIDEBAR, collapsed ? '1' : '0');
     });
+  }
+
+  /* ─── Views (sidebar tabs) ─────────────────────────────────────────────── */
+  // Every section lives on the same AEM page as a <main class="si-view">.
+  // The sidebar only swaps which one is visible — the URL never changes.
+
+  var viewInits = {};   // view → [fn] waiting for the view's first show
+  var viewShown = {};   // view → true once it has been visible
+  var currentView = null;
+
+  /**
+   * Run fn the first time `view` is visible (immediately if it already is).
+   * Charts measure their container, so they must not render while hidden.
+   */
+  SI.onView = function (view, fn) {
+    if (viewShown[view]) { fn(); return; }
+    (viewInits[view] = viewInits[view] || []).push(fn);
+  };
+
+  SI.showView = function (view) {
+    var $views = $('.si-view');
+    var $target = $views.filter('[data-view="' + view + '"]');
+    if (!$target.length || view === currentView) return;
+    currentView = view;
+
+    $views.prop('hidden', true);
+    $target.prop('hidden', false);
+
+    $('.sidebar__nav-item[data-view]').each(function () {
+      var active = $(this).data('view') === view;
+      $(this).toggleClass('sidebar__nav-item--active', active);
+      if (active) $(this).attr('aria-current', 'page');
+      else $(this).removeAttr('aria-current');
+    });
+
+    $('.header__title').text($target.attr('data-title') || '');
+    $('.header__subtitle').text($target.attr('data-subtitle') || '');
+    $('.site-insights').attr('data-page', view);
+
+    var first = !viewShown[view];
+    viewShown[view] = true;
+    if (first) {
+      $.each(viewInits[view] || [], function (_, fn) { fn(); });
+      viewInits[view] = [];
+    } else {
+      // Size-dependent charts may have missed a resize while hidden
+      $(window).trigger('resize');
+    }
+    $('.dashboard-layout__main').scrollTop(0);
+    window.scrollTo(0, 0);
+    $(document).trigger('si:viewchange', [view]);
+  };
+
+  function initViews() {
+    $('.sidebar').on('click', '.sidebar__nav-item[data-view]', function (e) {
+      e.preventDefault();
+      SI.showView($(this).data('view'));
+    });
+    var initial = $('.sidebar__nav-item--active[data-view]').data('view') ||
+                  $('.si-view').first().data('view');
+    SI.showView(initial);
   }
 
   /* ─── Date range picker ────────────────────────────────────────────────── */
@@ -271,7 +333,8 @@
 
     $('.header__download-btn').on('click', function () {
       if (busy) return;
-      var element = document.querySelector('.dashboard-layout__content');
+      // Capture only the view that is currently on screen
+      var element = document.querySelector('.dashboard-layout__content:not([hidden])');
       if (!element || !window.html2canvas || !window.jspdf) {
         SI.toast.error('Download failed. Please try again.');
         return;
@@ -340,6 +403,7 @@
 
   $(function () {
     initSidebar();
+    initViews();
     initDatePicker();
     initKpiLoading();
     initDownload();

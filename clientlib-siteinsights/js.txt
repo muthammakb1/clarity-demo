@@ -4,4 +4,8 @@ vendor/html2canvas.min.js
 vendor/jspdf.umd.min.js
 main.js
 charts.js
+india-map.js
 executive-summary.js
+traffic-overview.js
+search-insights.js
+calculators-tools.js
