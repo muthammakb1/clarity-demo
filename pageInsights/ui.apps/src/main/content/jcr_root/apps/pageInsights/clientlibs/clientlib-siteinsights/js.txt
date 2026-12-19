@@ -1,0 +1,14 @@
+#base=js
+vendor/jquery.min.js
+vendor/html2canvas.min.js
+vendor/jspdf.umd.min.js
+main.js
+charts.js
+india-map.js
+site-insights-api.js
+executive-summary.js
+traffic-overview.js
+search-insights.js
+blogs-performance.js
+channel-campaign-geo.js
+calculators-tools.js

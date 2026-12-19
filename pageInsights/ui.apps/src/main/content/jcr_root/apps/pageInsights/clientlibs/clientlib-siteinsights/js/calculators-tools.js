@@ -1,0 +1,92 @@
+/**
+ * Calculators & Tools — loads /bin/analytics/calculators-tools for the selected
+ * date range and fills Top Performing Forms and Top 10 Pages with Form Submission.
+ * The "Form submissions on mini form" donut still uses static data until its
+ * API is defined.
+ */
+(function ($) {
+  'use strict';
+
+  var SI = (window.SI = window.SI || {});
+  var API_PATH = '/bin/analytics/calculators-tools';
+  var latestRequest = 0;
+
+  var MINI_FORM_TRAFFIC = [
+    { name: 'PBC', pct: 63, color: '#818CF8' },
+    { name: 'WBC', pct: 37, color: '#2DD4BF' }
+  ];
+
+  function whole(v) {
+    return typeof v === 'number' && isFinite(v) ? Math.round(v).toLocaleString('en-US') : '';
+  }
+
+  // "in::colour-catalogue:grey-wall-colours" -> "/colour-catalogue/grey-wall-colours"
+  function pagePath(raw) {
+    var p = String(raw || '').replace(/^in::\s*/, '').replace(/:/g, '/');
+    return p.charAt(0) === '/' ? p : '/' + p;
+  }
+
+  function renderTable(bodySel, list, labelFn) {
+    var rows = $.isArray(list) ? list : [];
+    var $body = $(bodySel).empty();
+    $.each(rows, function (_, r) {
+      var label = labelFn(r);
+      $('<tr class="data-table__row"></tr>').append(
+        $('<td class="data-table__td"></td>').attr('title', label).text(label),
+        $('<td class="data-table__td"></td>').text(whole(r.formSubmissions))
+      ).appendTo($body);
+    });
+  }
+
+  function render(d) {
+    renderTable('#top-forms-body', d.topPerformingForms, function (r) { return r.formName; });
+    renderTable('#top-form-pages-body', d.topPagesWithFormSubmission, function (r) { return pagePath(r.pageName); });
+  }
+
+  function setLoading(loading) {
+    $('#top-forms-wrap, #top-form-pages-wrap').find('.si-loading-skeleton').prop('hidden', !loading);
+  }
+
+  SI.calculatorsTools = {
+    load: function () {
+      var range = SI.dateRange.get();
+      var request = ++latestRequest;
+
+      setLoading(true);
+
+      return $.ajax({
+        url: API_PATH,
+        method: 'GET',
+        dataType: 'json',
+        data: { start: range.startDate, end: range.endDate }
+      }).done(function (data) {
+        if (request !== latestRequest) return;
+        render((data && data.calculatorsTools) || {});
+        setLoading(false);
+      }).fail(function (xhr) {
+        if (request !== latestRequest) return;
+        if (window.console) console.error('[Calculators & Tools API]', xhr.status, xhr.statusText);
+        render({});
+        setLoading(false);
+        if (SI.toast && SI.toast.error) SI.toast.error('Could not load calculators & tools data.');
+      });
+    }
+  };
+
+  var timer = null;
+  $(function () {
+    // Draw when the view is first shown (charts can't measure hidden containers)
+    SI.onView('calculators-tools', function () {
+      SI.charts.donut('#mini-forms-donut', MINI_FORM_TRAFFIC,
+        { size: 140, innerRadius: 40, outerRadius: 65, minLabel: 0 });
+    });
+
+    if (!$('#top-forms-body').length) return;
+    SI.calculatorsTools.load();
+    $(document).on('si:daterange', function () {
+      setLoading(true);
+      clearTimeout(timer);
+      timer = setTimeout(SI.calculatorsTools.load, 300);
+    });
+  });
+})(jQuery);

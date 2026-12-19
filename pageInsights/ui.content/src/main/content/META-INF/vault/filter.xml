@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<workspaceFilter version="1.0">
+    <filter root="/conf/pageInsights" mode="merge"/>
+    <filter root="/content/pageInsights" mode="merge"/>
+    <filter root="/content/dam/pageInsights" mode="merge">
+        <exclude pattern="/content/dam/pageInsights(/.*)?"/>
+        <include pattern="/content/dam/pageInsights/jcr:content(/.*)?"/>
+    </filter>
+    <filter root="/content/dam/pageInsights/asset.jpg" mode="merge"/>
+    <filter root="/content/experience-fragments/pageInsights" mode="merge"/>
+</workspaceFilter>

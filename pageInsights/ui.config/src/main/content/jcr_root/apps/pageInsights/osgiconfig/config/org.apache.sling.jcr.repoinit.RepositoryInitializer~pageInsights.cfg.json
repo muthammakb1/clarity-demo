@@ -1,0 +1,7 @@
+{
+    "scripts": [
+        "create path (sling:OrderedFolder) /content/dam/pageInsights",
+        "create path (nt:unstructured) /content/dam/pageInsights/jcr:content",
+        "set properties on /content/dam/pageInsights/jcr:content\n  set cq:conf{String} to /conf/pageInsights\n  set jcr:title{String} to \"Page Insights\"\nend"
+    ]
+}
