@@ -1,16 +1,20 @@
 .calc-page {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }
-/* Row 1: two single-width tables + double-width Tool Performance. Other cards take half a row. */
+/* Row 1: two quarter-width tables + half-width Tool Performance. Row 2: three equal chart cards. */
 .calc-page > * {
-  grid-column: span 2;
+  grid-column: span 6;
 }
 .calc-page > .top-pages-table:not(.tool-performance) {
-  grid-column: span 1;
+  grid-column: span 3;
+}
+.calc-page > .mini-forms-traffic {
+  grid-column: span 4;
+  align-self: stretch;
 }
 .calc-page .data-table__th:last-child,
 .calc-page .data-table__td:last-child {
@@ -250,4 +254,15 @@
   background: #E9EDF3;
   margin: 0 12px;
   flex-shrink: 0;
+}
+
+.organic-conversions__chart {
+  height: 182px;
+}
+.organic-conversions__caption {
+  font-size: 11px;
+  font-weight: 500;
+  color: #5B6677;
+  text-align: center;
+  margin: auto 0 0;
 }

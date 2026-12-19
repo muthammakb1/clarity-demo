@@ -2,7 +2,8 @@
  * Calculators & Tools — loads /bin/analytics/calculators-tools for the selected
  * date range and fills Top Performing Forms and Top 10 Pages with Form Submission.
  * The "Form submissions on mini form" and "Device by form submits" donuts still
- * use static data until their API is defined.
+ * use static data until their API is defined. "Total conversions - Organic" follows
+ * the date picker, but its monthly values are also dummy data for now.
  */
 (function ($) {
   'use strict';
@@ -21,6 +22,31 @@
     { name: 'Mobile form submit', pct: 68, color: '#6C63FF' },
     { name: 'Desktop form submit', pct: 32, color: '#1CB5B2' }
   ];
+
+  // Dummy data: organic form submits per calendar month, Jan to Dec
+  var ORGANIC_FORM_SUBMITS = [28640, 26915, 30280, 33750, 35120, 29860, 31402, 41209, 43195, 45870, 38540, 34310];
+  var ORGANIC_MONTH_COLORS = ['#3524C7', '#6C63FF', '#A5A0FF'];   // selected month first
+
+  /** The "From" month picked in the calendar and the two months before it, newest first. */
+  function organicConversions() {
+    var from = SI.dateRange.get().startDate.split('-');   // "2026-09-14"
+    return $.map(ORGANIC_MONTH_COLORS, function (color, i) {
+      var month = new Date(+from[0], +from[1] - 1 - i, 1);
+      return {
+        name: month.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+        value: ORGANIC_FORM_SUBMITS[month.getMonth()],
+        color: color
+      };
+    });
+  }
+
+  function drawOrganicConversions() {
+    SI.charts.bar('#organic-conversions-chart', organicConversions(), {
+      yTickLabel: function (v) { return v >= 1000 ? v / 1000 + 'K' : String(v); },
+      valueLabel: whole,
+      unit: 'form submits'
+    });
+  }
 
   function whole(v) {
     return typeof v === 'number' && isFinite(v) ? Math.round(v).toLocaleString('en-US') : '';
@@ -86,7 +112,9 @@
       var donutOptions = { size: 140, innerRadius: 40, outerRadius: 65, minLabel: 0 };
       SI.charts.donut('#mini-forms-donut', MINI_FORM_TRAFFIC, donutOptions);
       SI.charts.donut('#device-forms-donut', DEVICE_FORM_SUBMITS, donutOptions);
+      drawOrganicConversions();
     });
+    $(document).on('si:daterange', drawOrganicConversions);
 
     if (!$('#top-forms-body').length) return;
     SI.calculatorsTools.load();

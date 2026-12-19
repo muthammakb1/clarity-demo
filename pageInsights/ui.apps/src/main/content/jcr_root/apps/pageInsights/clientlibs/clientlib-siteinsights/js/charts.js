@@ -5,6 +5,8 @@
  *   SI.charts.donut(el, data, options)   — PieChart with an inner radius
  *   SI.charts.area(el, data, options)    — AreaChart with monotone curve,
  *                                          dashed grid, custom dots, tooltip
+ *   SI.charts.bar(el, data, options)     — vertical bars with the value on top,
+ *                                          same grid and axis style as the area chart
  */
 (function ($) {
   'use strict';
@@ -335,5 +337,107 @@
     });
   }
 
-  SI.charts = { donut: donut, area: area };
+  /* ─── Bar chart ────────────────────────────────────────────────────────── */
+  /**
+   * Safe to call again with new data (it replaces the previous chart). While the
+   * container is hidden nothing is drawn; the resize that SI.showView triggers
+   * draws it once the view is visible again.
+   * @param {Element|string} el  container with an id (sized by CSS — width & height)
+   * @param {Array<{name, value, color}>} data
+   * @param {object} o
+   *   o.yTickLabel(v), o.valueLabel(v), o.unit (used in the hover title)
+   *   o.barWidth (max bar width in px, default 40)
+   */
+  function bar(el, data, o) {
+    var $el = $(el);
+    if (!$el.length) return;
+    var margin = { top: 18, right: 0, left: 0, bottom: 0 };
+    var yAxisWidth = 32, xAxisHeight = 24, radius = 4;
+    var animated = false;
+
+    function barPath(x, w, y, bottom) {
+      var r = Math.min(radius, w / 2, bottom - y);
+      return 'M' + x + ',' + bottom + 'V' + (y + r) +
+        'Q' + x + ',' + y + ',' + (x + r) + ',' + y + 'H' + (x + w - r) +
+        'Q' + (x + w) + ',' + y + ',' + (x + w) + ',' + (y + r) + 'V' + bottom + 'Z';
+    }
+
+    function render() {
+      var W = $el[0].clientWidth, H = $el[0].clientHeight;
+      if (!W || !H) return;
+      var x0 = margin.left + yAxisWidth, x1 = W - margin.right;
+      var y0 = margin.top, y1 = H - margin.bottom - xAxisHeight;
+
+      var yMax = 0;
+      $.each(data, function (_, d) { yMax = Math.max(yMax, d.value); });
+      var yTicks = niceTicks(yMax || 1, 6);
+      var yTop = yTicks[yTicks.length - 1];
+      var band = (x1 - x0) / data.length;
+      var width = Math.min(o.barWidth || 40, band * 0.6);
+
+      function sy(v) { return y1 - v / yTop * (y1 - y0); }
+
+      var svg = svgEl('svg', { 'class': 'si-chart si-chart--bar', width: W, height: H,
+        viewBox: '0 0 ' + W + ' ' + H, role: 'img',
+        'aria-label': $.map(data, function (d) { return d.name + ': ' + o.valueLabel(d.value) + ' ' + o.unit; }).join(', ') });
+
+      $.each(yTicks, function (_, v) {
+        svg.appendChild(svgEl('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v),
+          stroke: '#E9EDF3', 'stroke-dasharray': '3 3' }));
+        var t = svgEl('text', { x: x0 - 8, y: sy(v), dy: '0.355em', 'text-anchor': 'end', 'font-size': 9, fill: '#7B8794' });
+        t.textContent = o.yTickLabel(v);
+        svg.appendChild(t);
+      });
+
+      var gLabels = svgEl('g');
+      var bars = $.map(data, function (d, i) {
+        var cx = x0 + band * (i + 0.5);
+        var g = svgEl('g');
+        var title = svgEl('title');
+        title.textContent = d.name + ': ' + o.valueLabel(d.value) + ' ' + o.unit;
+        g.appendChild(title);
+        // transparent full-height hit area, so short bars are easy to hover
+        g.appendChild(svgEl('rect', { x: cx - band / 2, y: y0, width: band, height: y1 - y0, fill: 'transparent' }));
+        var path = svgEl('path', { fill: d.color });
+        g.appendChild(path);
+        svg.appendChild(g);
+
+        var name = svgEl('text', { x: cx, y: y1 + 8, dy: '0.71em', 'text-anchor': 'middle',
+          'font-size': 11, 'font-weight': 500, fill: '#5B6677' });
+        name.textContent = d.name;
+        svg.appendChild(name);
+
+        var value = svgEl('text', { x: cx, y: sy(d.value) - 6, 'text-anchor': 'middle',
+          'font-size': 11, 'font-weight': 700, fill: '#111827' });
+        value.textContent = o.valueLabel(d.value);
+        gLabels.appendChild(value);
+        return { path: path, x: cx - width / 2, value: d.value };
+      });
+      svg.appendChild(gLabels);
+
+      function draw(t) {
+        $.each(bars, function (_, b) {
+          b.path.setAttribute('d', b.value > 0 ? barPath(b.x, width, sy(b.value * t), y1) : '');
+        });
+      }
+
+      $el.empty().append(svg);
+      if (animated) { draw(1); return; }
+      animated = true;
+      draw(0);
+      gLabels.setAttribute('visibility', 'hidden');
+      animate(800, 0, draw, function () { gLabels.removeAttribute('visibility'); });
+    }
+
+    render();
+
+    var resizeTimer;
+    var resizeEvent = 'resize.siBar-' + $el.attr('id');
+    $(window).off(resizeEvent).on(resizeEvent, function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(render, 60);
+    });
+  }
+
+  SI.charts = { donut: donut, area: area, bar: bar };
 })(jQuery);
