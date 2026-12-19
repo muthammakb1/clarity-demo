@@ -1,8 +1,8 @@
 /**
  * Calculators & Tools — loads /bin/analytics/calculators-tools for the selected
  * date range and fills Top Performing Forms and Top 10 Pages with Form Submission.
- * The "Form submissions on mini form" donut still uses static data until its
- * API is defined.
+ * The "Form submissions on mini form" and "Device by Form Submits" donuts still
+ * use static data until their API is defined.
  */
 (function ($) {
   'use strict';
@@ -14,6 +14,12 @@
   var MINI_FORM_TRAFFIC = [
     { name: 'PBC', pct: 63, color: '#818CF8' },
     { name: 'WBC', pct: 37, color: '#2DD4BF' }
+  ];
+
+  // Dummy data; same device colours as "Traffic by Device" on Traffic Overview
+  var DEVICE_FORM_SUBMITS = [
+    { name: 'Mobile form submit', pct: 68, color: '#6C63FF' },
+    { name: 'Desktop form submit', pct: 32, color: '#1CB5B2' }
   ];
 
   function whole(v) {
@@ -77,8 +83,9 @@
   $(function () {
     // Draw when the view is first shown (charts can't measure hidden containers)
     SI.onView('calculators-tools', function () {
-      SI.charts.donut('#mini-forms-donut', MINI_FORM_TRAFFIC,
-        { size: 140, innerRadius: 40, outerRadius: 65, minLabel: 0 });
+      var donutOptions = { size: 140, innerRadius: 40, outerRadius: 65, minLabel: 0 };
+      SI.charts.donut('#mini-forms-donut', MINI_FORM_TRAFFIC, donutOptions);
+      SI.charts.donut('#device-forms-donut', DEVICE_FORM_SUBMITS, donutOptions);
     });
 
     if (!$('#top-forms-body').length) return;

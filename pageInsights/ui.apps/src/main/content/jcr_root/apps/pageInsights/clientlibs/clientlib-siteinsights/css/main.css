@@ -849,13 +849,15 @@ pre {
 #top-blogs-wrap,
 #top-blog-categories-wrap,
 #top-forms-wrap,
-#top-form-pages-wrap {
+#top-form-pages-wrap,
+#tool-performance-wrap {
   position: relative;
 }
 #top-blogs-wrap,
 #top-blog-categories-wrap,
 #top-forms-wrap,
-#top-form-pages-wrap {
+#top-form-pages-wrap,
+#tool-performance-wrap {
   min-height: 208px;
 }
 #search-keywords-wrap,

@@ -1,15 +1,54 @@
 .calc-page {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
+}
+/* Row 1: two single-width tables + double-width Tool Performance. Other cards take half a row. */
+.calc-page > * {
+  grid-column: span 2;
+}
+.calc-page > .top-pages-table:not(.tool-performance) {
+  grid-column: span 1;
 }
 .calc-page .data-table__th:last-child,
 .calc-page .data-table__td:last-child {
   width: 1%;
   white-space: nowrap;
   text-align: right;
+}
+.tool-performance .data-table__th:not(:first-child),
+.tool-performance .data-table__td:not(:first-child) {
+  width: 1%;
+  padding-left: 8px;
+  text-align: right;
+}
+@media (min-width: 1281px) and (max-width: 1900px) {
+  .calc-page .top-pages-table__title {
+    font-size: 13px;
+  }
+}
+/* Below this width the row only fits if the column headers wrap onto two lines */
+@media (max-width: 1900px) {
+  .calc-page .data-table__th,
+  .calc-page .data-table__th:last-child {
+    white-space: normal;
+  }
+  .calc-page .data-table__th,
+  .calc-page .data-table__td {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .calc-page .data-table__td:first-child {
+    overflow-wrap: anywhere;
+  }
+}
+/* Titles can wrap here; a shared header height keeps the three tables level */
+@media (max-width: 1500px) {
+  .calc-page .top-pages-table__header {
+    min-height: 34px;
+  }
 }
 
 .conv-journey {
