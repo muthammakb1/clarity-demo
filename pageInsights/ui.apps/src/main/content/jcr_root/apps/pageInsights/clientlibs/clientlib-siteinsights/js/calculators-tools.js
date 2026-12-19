@@ -1,7 +1,7 @@
 /**
  * Calculators & Tools — loads /bin/analytics/calculators-tools for the selected
  * date range and fills Top Performing Forms and Top 10 Pages with Form Submission.
- * The "Form submissions on mini form" and "Device by Form Submits" donuts still
+ * The "Form submissions on mini form" and "Device by form submits" donuts still
  * use static data until their API is defined.
  */
 (function ($) {
