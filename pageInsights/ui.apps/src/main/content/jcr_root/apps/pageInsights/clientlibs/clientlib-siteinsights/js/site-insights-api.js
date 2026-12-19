@@ -24,6 +24,10 @@
     return isNum(v) ? Math.round(v).toLocaleString('en-US') : '';
   }
 
+  function decimal(v) {
+    return isNum(v) ? v.toFixed(2) : '';
+  }
+
   function percent(v) {
     return isNum(v) ? v.toFixed(2) + '%' : '';
   }
@@ -289,7 +293,7 @@
     setKpi(tr, 'unique-visitors', whole(m['Unique Visitors']));
     setKpi(tr, 'new-visitors', whole(m['New Visitors']));
     setKpi(tr, 'returning-visitors', whole(m['Repeat Visitors']));
-    setKpi(tr, 'pages-per-session', '');
+    setKpi(tr, 'pages-per-session', decimal(m['Pages Per Session']));
     setKpi(tr, 'bounce-rate', percent(m['Bounce Rate']));
     renderChannels(trafficByChannel);
     renderDevices(m);

@@ -850,9 +850,11 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             for (int i = 0; i < keys.length; i++) {
                 metrics.put(keys[i], number(getIdx(source, i)));
             }
+            double pageViews = number(getIdx(source, 0));
             double visits = number(getIdx(source, 2));
             double bounces = number(getIdx(source, 5));
             double totalFormFills = number(getIdx(source, 6));
+            metrics.put("Pages Per Session", visits > 0 ? pageViews / visits : 0);
             metrics.put("Bounce Rate", visits > 0 ? (bounces / visits) * 100 : 0);
             metrics.put("Conversion Rate", visits > 0 ? (totalFormFills / visits) * 100 : 0);
         }
