@@ -1,5 +1,5 @@
 /**
- * Calculators & Tools — loads /bin/analytics/calculators-tools for the selected
+ * Forms & Calculators — loads /bin/analytics/calculators-tools for the selected
  * date range and fills Top Performing Forms and Top 10 Pages with Form Submission.
  * The "Form submissions on mini form" and "Device by form submits" donuts still
  * use static data until their API is defined. "Total conversions - Organic" follows
@@ -94,10 +94,10 @@
         setLoading(false);
       }).fail(function (xhr) {
         if (request !== latestRequest) return;
-        if (window.console) console.error('[Calculators & Tools API]', xhr.status, xhr.statusText);
+        if (window.console) console.error('[Forms & Calculators API]', xhr.status, xhr.statusText);
         render({});
         setLoading(false);
-        if (SI.toast && SI.toast.error) SI.toast.error('Could not load calculators & tools data.');
+        if (SI.toast && SI.toast.error) SI.toast.error('Could not load forms & calculators data.');
       });
     }
   };
