@@ -194,7 +194,7 @@ function renderSidebar(rootEl, handlers = {}) {
                   </div>
 
                   <!-- Site Insights card -->
-                  <div class="metric-card metric-card--seo" data-href="/content/pageInsights/us/en/site-insight.html">
+                  <div class="metric-card metric-card--site-insights" data-href="https://beta.asianpaints.com/content/pageInsights/en/site-insights.html">
                     <div class="metric-header">
                       <div class="metric-card-main">
 
@@ -224,7 +224,7 @@ function renderSidebar(rootEl, handlers = {}) {
 
                       <div class="metric-card-footer">
                         <span class="metric-card-caption">
-                          Rankings, Traffic, CTR
+                          Traffic, Search, Campaigns
                         </span>
                       </div>
 

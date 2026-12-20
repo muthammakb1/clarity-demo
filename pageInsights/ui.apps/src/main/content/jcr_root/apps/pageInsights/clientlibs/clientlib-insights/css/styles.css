@@ -224,7 +224,8 @@ body {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.metric-card.metric-card--accessibility {
+.metric-card.metric-card--accessibility,
+.metric-card.metric-card--site-insights {
   margin-bottom: 16px;
 }
 
