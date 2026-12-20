@@ -117,7 +117,7 @@
       SI.charts.donut('#login-donut', [
         { name: 'Mobile Login',  pct: mobile,  color: '#5B6CFF' },
         { name: 'Desktop Login', pct: desktop, color: '#1CB5B2' }
-      ], { size: 116, innerRadius: 34, outerRadius: 56, minLabel: 12, decimals: 2 });
+      ], { size: 116, innerRadius: 34, outerRadius: 56, minLabel: 12, decimals: 0 });
     });
   }
 
@@ -140,7 +140,7 @@
       SI.charts.donut('#downloads-donut', [
         { name: 'Android', pct: androidPct, color: '#FF9F40' },
         { name: 'iOS',     pct: iosPct,     color: '#8B5CF6' }
-      ], { size: 116, innerRadius: 34, outerRadius: 56, minLabel: 12, decimals: 2 });
+      ], { size: 116, innerRadius: 34, outerRadius: 56, minLabel: 12, decimals: 0 });
     });
   }
 

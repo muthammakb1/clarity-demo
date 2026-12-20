@@ -25,17 +25,14 @@
 
   // Dummy data: organic form submits per calendar month, Jan to Dec
   var ORGANIC_FORM_SUBMITS = [28640, 26915, 30280, 33750, 35120, 29860, 31402, 41209, 43195, 45870, 38540, 34310];
-  var ORGANIC_MONTH_COLORS = ['#3524C7', '#6C63FF', '#A5A0FF'];   // selected month first
 
   /** The "From" month picked in the calendar and the two months before it, newest first. */
   function organicConversions() {
-    var from = SI.dateRange.get().startDate.split('-');   // "2026-09-14"
-    return $.map(ORGANIC_MONTH_COLORS, function (color, i) {
-      var month = new Date(+from[0], +from[1] - 1 - i, 1);
+    return $.map(SI.recentMonths(3), function (month, i) {
       return {
         name: month.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
         value: ORGANIC_FORM_SUBMITS[month.getMonth()],
-        color: color
+        color: SI.charts.MONTH_COLORS[i]
       };
     });
   }

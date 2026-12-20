@@ -339,21 +339,25 @@
 
   /* ─── Bar chart ────────────────────────────────────────────────────────── */
   /**
-   * Safe to call again with new data (it replaces the previous chart). While the
-   * container is hidden nothing is drawn; the resize that SI.showView triggers
-   * draws it once the view is visible again.
-   * @param {Element|string} el  container with an id (sized by CSS — width & height)
-   * @param {Array<{name, value, color}>} data
+   * Safe to call again with new data (it replaces the previous chart). It redraws
+   * whenever its container changes size, including when a hidden view is shown.
+   * @param {Element|string} el  container (sized by CSS — width & height)
+   * @param {Array<{name, value, color, title}>} data
+   *   title: hover text (default "name: value unit")
    * @param {object} o
-   *   o.yTickLabel(v), o.valueLabel(v), o.unit (used in the hover title)
+   *   o.valueLabel(v), o.unit (used in the hover title)
+   *   o.yTickLabel(v): leave out to draw no y axis, only a baseline
    *   o.barWidth (max bar width in px, default 40)
    */
   function bar(el, data, o) {
     var $el = $(el);
     if (!$el.length) return;
     var margin = { top: 18, right: 0, left: 0, bottom: 0 };
-    var yAxisWidth = 32, xAxisHeight = 24, radius = 4;
-    var animated = false;
+    var hasAxis = !!o.yTickLabel;
+    var yAxisWidth = hasAxis ? 32 : 0, xAxisHeight = 24, radius = 4;
+    var animated = false, lastW, lastH;
+
+    function hoverText(d) { return d.title || d.name + ': ' + o.valueLabel(d.value) + ' ' + o.unit; }
 
     function barPath(x, w, y, bottom) {
       var r = Math.min(radius, w / 2, bottom - y);
@@ -364,14 +368,16 @@
 
     function render() {
       var W = $el[0].clientWidth, H = $el[0].clientHeight;
-      if (!W || !H) return;
+      if (!W || !H || (W === lastW && H === lastH)) return;
+      lastW = W;
+      lastH = H;
       var x0 = margin.left + yAxisWidth, x1 = W - margin.right;
       var y0 = margin.top, y1 = H - margin.bottom - xAxisHeight;
 
       var yMax = 0;
       $.each(data, function (_, d) { yMax = Math.max(yMax, d.value); });
-      var yTicks = niceTicks(yMax || 1, 6);
-      var yTop = yTicks[yTicks.length - 1];
+      var yTicks = hasAxis ? niceTicks(yMax || 1, 6) : [];
+      var yTop = hasAxis ? yTicks[yTicks.length - 1] : yMax || 1;
       var band = (x1 - x0) / data.length;
       var width = Math.min(o.barWidth || 40, band * 0.6);
 
@@ -379,7 +385,7 @@
 
       var svg = svgEl('svg', { 'class': 'si-chart si-chart--bar', width: W, height: H,
         viewBox: '0 0 ' + W + ' ' + H, role: 'img',
-        'aria-label': $.map(data, function (d) { return d.name + ': ' + o.valueLabel(d.value) + ' ' + o.unit; }).join(', ') });
+        'aria-label': $.map(data, hoverText).join(', ') });
 
       $.each(yTicks, function (_, v) {
         svg.appendChild(svgEl('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v),
@@ -388,13 +394,14 @@
         t.textContent = o.yTickLabel(v);
         svg.appendChild(t);
       });
+      if (!hasAxis) svg.appendChild(svgEl('line', { x1: x0, x2: x1, y1: y1, y2: y1, stroke: '#D7DDE8' }));
 
       var gLabels = svgEl('g');
       var bars = $.map(data, function (d, i) {
         var cx = x0 + band * (i + 0.5);
         var g = svgEl('g');
         var title = svgEl('title');
-        title.textContent = d.name + ': ' + o.valueLabel(d.value) + ' ' + o.unit;
+        title.textContent = hoverText(d);
         g.appendChild(title);
         // transparent full-height hit area, so short bars are easy to hover
         g.appendChild(svgEl('rect', { x: cx - band / 2, y: y0, width: band, height: y1 - y0, fill: 'transparent' }));
@@ -408,7 +415,7 @@
         svg.appendChild(name);
 
         var value = svgEl('text', { x: cx, y: sy(d.value) - 6, 'text-anchor': 'middle',
-          'font-size': 11, 'font-weight': 700, fill: '#111827' });
+          'font-size': band < 44 ? 10 : 11, 'font-weight': 700, fill: '#111827' });
         value.textContent = o.valueLabel(d.value);
         gLabels.appendChild(value);
         return { path: path, x: cx - width / 2, value: d.value };
@@ -431,13 +438,19 @@
 
     render();
 
+    var previous = $el.data('siBarObserver');
+    if (previous) previous.disconnect();
     var resizeTimer;
-    var resizeEvent = 'resize.siBar-' + $el.attr('id');
-    $(window).off(resizeEvent).on(resizeEvent, function () {
+    var observer = new window.ResizeObserver(function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(render, 60);
     });
+    observer.observe($el[0]);
+    $el.data('siBarObserver', observer);
   }
 
-  SI.charts = { donut: donut, area: area, bar: bar };
+  // Month comparisons use one hue: newest month darkest
+  var MONTH_COLORS = ['#3524C7', '#6C63FF', '#A5A0FF'];
+
+  SI.charts = { donut: donut, area: area, bar: bar, MONTH_COLORS: MONTH_COLORS };
 })(jQuery);

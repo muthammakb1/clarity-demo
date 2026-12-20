@@ -77,6 +77,11 @@ svg {
   display: block;
   max-width: 100%;
 }
+/* Download Report: html2canvas finds the text baseline with a 1x1 inline image.
+   Displayed as a block, it shifts all text in the PDF down. */
+body > div > img[width="1"][height="1"] {
+  display: inline;
+}
 
 button {
   cursor: pointer;

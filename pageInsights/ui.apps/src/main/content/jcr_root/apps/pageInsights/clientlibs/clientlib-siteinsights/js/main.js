@@ -97,6 +97,14 @@
 
   SI.formatDate = formatDate;
 
+  /** First day of the selected "From" month and of the months before it, newest first. */
+  SI.recentMonths = function (count) {
+    var from = parseISO(SI.dateRange.get().startDate);
+    var months = [];
+    for (var i = 0; i < count; i++) months.push(new Date(from.getFullYear(), from.getMonth() - i, 1));
+    return months;
+  };
+
   /* ─── Sidebar ──────────────────────────────────────────────────────────── */
 
   function initSidebar() {

@@ -5,21 +5,222 @@
   transform: none;
 }
 
-.exec-summary__row {
+.si-view[data-view="executive-summary"] {
+  grid-template-rows: auto 1fr;
+  padding-bottom: 12px;
+}
+/* Two rows of three cards. They share the height left on the screen, up to 340px per row. */
+.exec-summary__grid {
   grid-column: 1/-1;
+  align-self: stretch;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, minmax(min-content, 1fr));
+  gap: 12px 16px;
+  max-height: 692px;
 }
-.exec-summary__row--intent {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
-  align-items: stretch;
-}
-
-.exec-summary__col {
+.exec-summary__grid .login-data-card {
   display: flex;
   flex-direction: column;
+  padding: 8px 12px;
+}
+.exec-card__note {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 500;
+  color: #5B6677;
+  white-space: nowrap;
+}
+
+/* Login Data & App Downloads: donut on the left (scales with the card), total and legend on the right */
+.exec-summary__grid .login-data-card__body {
+  flex: 1;
+  min-height: 124px;
+  container-type: size;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  gap: 12px 16px;
+}
+.exec-summary__grid .login-data-card__chart-section,
+.exec-summary__grid .login-data-card__chart-body {
+  display: contents;
+}
+.exec-summary__grid .login-data-card__chart-wrap {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-width: 116px;
+}
+.exec-summary__grid .login-data-card__chart-wrap svg {
+  width: clamp(116px, min(40cqw, 94cqh), 200px);
+  height: auto;
+}
+.exec-summary__grid .login-data-card__stat {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  gap: 6px;
+}
+.exec-summary__grid .login-data-card__legend {
+  grid-column: 2;
+  grid-row: 2;
+}
+.exec-summary__grid .login-data-card__legend-item {
+  gap: 8px;
+}
+
+.monthly-performance__panels {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+}
+.monthly-performance__panel {
+  display: flex;
+  flex-direction: column;
+}
+.monthly-performance__chart {
+  position: relative;
+  flex: 1;
+  min-height: 150px;
+}
+/* Out of the flow, so the drawn chart never props its card open */
+.monthly-performance__chart svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.monthly-performance__caption {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  color: #111827;
+  text-align: center;
+  margin: 0;
+}
+
+.ytd-performance__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(38px, 1fr);
+  gap: 6px;
+}
+.ytd-performance__list .user-intent-card__row {
+  grid-template-columns: 62px minmax(0, 1fr) 64px;
+  padding: 2px 8px;
+}
+.ytd-performance__list .user-intent-card__name {
+  white-space: normal;
+  line-height: 1.3;
+}
+.ytd-performance__list .user-intent-card__bars {
+  gap: 2px;
+}
+.ytd-performance__list .user-intent-card__value {
+  width: 64px;
+  line-height: 15px;
+}
+.ytd-performance__fill--current {
+  background-color: #3524C7;
+}
+.ytd-performance__fill--last {
+  background-color: #A5A0FF;
+}
+.ytd-performance__delta {
+  padding: 2px 4px;
+  border-radius: 9999px;
+  background-color: #ECFDF5;
+  color: #047857;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+.ytd-performance__delta--down {
+  background-color: #FFF1F2;
+  color: #BE123C;
+}
+
+.rank-list {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.rank-list__rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(16px, 1fr);
+}
+.rank-list__head,
+.rank-list__row {
+  display: grid;
+  grid-template-columns: minmax(0, 106px) minmax(0, 1fr) 54px;
+  align-items: center;
+  column-gap: 8px;
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  color: #111827;
+}
+.top-pages .rank-list__head,
+.top-pages .rank-list__row {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 50px 54px;
+}
+.rank-list__head {
+  font-size: 10px;
+  color: #5B6677;
+  white-space: nowrap;
+}
+.rank-list__head span:nth-child(n + 3),
+.rank-list__value {
+  text-align: right;
+}
+.rank-list__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.rank-list__value {
+  font-weight: 600;
+}
+.rank-list__bar {
+  height: 7px;
+  min-width: 2px;
+  border-radius: 9999px;
+  background-color: #6C63FF;
+}
+.channel-conversions .rank-list__bar {
+  background-color: #1CB5B2;
+}
+
+/* Small laptops: the cards are narrow, so titles and legends step down to stay on one line */
+@media (max-width: 1400px) {
+  .exec-summary__grid .login-data-card__title {
+    font-size: 12px;
+  }
+  .exec-summary__grid .login-data-card__body {
+    column-gap: 12px;
+  }
+  .exec-summary__grid .login-data-card__legend-item {
+    gap: 6px;
+  }
+  .exec-summary__grid .login-data-card__legend-name,
+  .exec-summary__grid .login-data-card__legend-pct {
+    font-size: 11px;
+  }
+  .ytd-performance .user-intent-card__legend {
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .ytd-performance__legend-year {
+    display: none;
+  }
 }
 
 .login-data-card {

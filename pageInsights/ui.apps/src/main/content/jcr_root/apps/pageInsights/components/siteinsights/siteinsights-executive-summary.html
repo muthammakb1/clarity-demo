@@ -62,8 +62,45 @@
           </div>
         </section>
 
-        <div class="exec-summary__row exec-summary__row--intent">
-          <div class="exec-summary__col">
+        <div class="exec-summary__grid">
+          <!-- Dummy data (executive-summary.js): replace with API integration -->
+          <div class="login-data-card monthly-performance">
+            <div class="login-data-card__title-row">
+              <span class="login-data-card__icon-wrap" aria-hidden="true" style="background-color: #E0E7FF; color: #4F46E5;"><svg class="lucide lucide-chart-column" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></svg></span>
+              <h2 class="login-data-card__title">Monthly Performance</h2>
+              <span class="login-data-card__info-wrap" data-tooltip="Month of the selected From date and the two months before it. Each metric has its own scale."><svg class="lucide lucide-info login-data-card__info-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+              <span class="exec-card__note" id="monthly-range"></span>
+            </div>
+            <div class="monthly-performance__panels">
+              <div class="monthly-performance__panel">
+                <div class="monthly-performance__chart" id="monthly-visits-chart"></div>
+                <p class="monthly-performance__caption">Visits</p>
+              </div>
+              <div class="monthly-performance__panel">
+                <div class="monthly-performance__chart" id="monthly-visitors-chart"></div>
+                <p class="monthly-performance__caption">Unique Visitors</p>
+              </div>
+              <div class="monthly-performance__panel">
+                <div class="monthly-performance__chart" id="monthly-forms-chart"></div>
+                <p class="monthly-performance__caption">Form Submits</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dummy data (executive-summary.js): replace with API integration -->
+          <div class="login-data-card ytd-performance">
+            <div class="login-data-card__title-row">
+              <span class="login-data-card__icon-wrap" aria-hidden="true" style="background-color: #DCFCE7; color: #16A34A;"><svg class="lucide lucide-trending-up" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" /></svg></span>
+              <h2 class="login-data-card__title">YTD Performance</h2>
+              <span class="login-data-card__info-wrap" data-tooltip="Year to date compared with the same period last year. Each metric has its own scale."><svg class="lucide lucide-info login-data-card__info-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+              <div class="user-intent-card__legend">
+                <span class="user-intent-card__legend-item"><span class="user-intent-card__dot ytd-performance__fill--current"></span>Current<span class="ytd-performance__legend-year">Year</span></span>
+                <span class="user-intent-card__legend-item"><span class="user-intent-card__dot ytd-performance__fill--last"></span>Last<span class="ytd-performance__legend-year">Year</span></span>
+              </div>
+            </div>
+            <ul class="ytd-performance__list" id="ytd-list"></ul>
+          </div>
+
           <div class="login-data-card">
             <div class="login-data-card__title-row">
               <span class="login-data-card__icon-wrap" aria-hidden="true" style="background-color: #FCE7F3; color: #DB2777;"><svg class="lucide lucide-log-in" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 17 5-5-5-5" /><path d="M15 12H3" /><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /></svg></span>
@@ -94,6 +131,33 @@
               </div>
             </div>
           </div>
+
+          <!-- Dummy data (executive-summary.js): replace with API integration -->
+          <div class="login-data-card top-pages">
+            <div class="login-data-card__title-row">
+              <span class="login-data-card__icon-wrap" aria-hidden="true" style="background-color: #FEF3C7; color: #D97706;"><svg class="lucide lucide-layout-list" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1" /><rect width="7" height="7" x="3" y="14" rx="1" /><path d="M14 4h7" /><path d="M14 9h7" /><path d="M14 15h7" /><path d="M14 20h7" /></svg></span>
+              <h2 class="login-data-card__title">Top 10 Pages</h2>
+              <span class="login-data-card__info-wrap" data-tooltip="Most visited pages with the conversion rate of each page"><svg class="lucide lucide-info login-data-card__info-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+            </div>
+            <div class="rank-list">
+              <div class="rank-list__head"><span>Page</span><span></span><span>Visits</span><span>Conv. Rate</span></div>
+              <ol class="rank-list__rows" id="top-pages-list"></ol>
+            </div>
+          </div>
+
+          <!-- Dummy data (executive-summary.js): replace with API integration -->
+          <div class="login-data-card channel-conversions">
+            <div class="login-data-card__title-row">
+              <span class="login-data-card__icon-wrap" aria-hidden="true" style="background-color: #F0FDFA; color: #0D9488;"><svg class="lucide lucide-network" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></svg></span>
+              <h2 class="login-data-card__title">Conversions - Marketing Channels</h2>
+              <span class="login-data-card__info-wrap" data-tooltip="Conversion rate of each marketing channel, highest first"><svg class="lucide lucide-info login-data-card__info-icon" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg></span>
+            </div>
+            <div class="rank-list">
+              <div class="rank-list__head"><span>Channel</span><span></span><span>Conv. Rate</span></div>
+              <ol class="rank-list__rows" id="channel-conversions-list"></ol>
+            </div>
+          </div>
+
           <div class="login-data-card">
             <div class="login-data-card__title-row">
               <span class="login-data-card__icon-wrap" aria-hidden="true" style="background-color: #EDE9FE; color: #7C3AED;"><svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg></span>
@@ -123,7 +187,6 @@
                 </div>
               </div>
             </div>
-          </div>
           </div>
 
           <div class="user-intent-card" hidden style="display: none;">
