@@ -162,7 +162,12 @@
   color: #3524c7;
 }
 
+/* Loading shimmer: covers the card below its title */
+.mini-forms-traffic > .si-loading-skeleton {
+  inset: 46px 12px 12px;
+}
 .mini-forms-traffic {
+  position: relative;
   background-color: #FFFFFF;
   border: 1px solid #E9EDF3;
   border-radius: 12px;

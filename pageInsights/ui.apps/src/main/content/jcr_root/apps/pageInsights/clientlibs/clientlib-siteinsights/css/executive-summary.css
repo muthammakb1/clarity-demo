@@ -21,9 +21,14 @@
   max-height: 692px;
 }
 .exec-summary__grid .login-data-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 8px 12px;
+}
+/* Loading shimmer: covers the card below its title row */
+.exec-summary__grid .si-loading-skeleton {
+  inset: 38px 12px 8px;
 }
 .exec-card__note {
   margin-left: auto;
@@ -231,19 +236,6 @@
     grid-template-rows: none;
     grid-auto-rows: minmax(min-content, 1fr);
     max-height: none;
-  }
-}
-@media (max-width: 800px) {
-  .exec-summary__grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .si-view[data-view="executive-summary"] .kpi-cards {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .si-view[data-view="executive-summary"] .kpi-card:nth-child(3n) .login-data-card__info-wrap::after {
-    left: auto;
-    right: -8px;
-    transform: none;
   }
 }
 

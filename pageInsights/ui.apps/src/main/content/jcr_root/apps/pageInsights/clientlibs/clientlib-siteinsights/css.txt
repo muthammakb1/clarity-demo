@@ -7,3 +7,4 @@ channel-campaign-geo.css
 calculators-tools.css
 blogs-performance.css
 settings.css
+responsive.css

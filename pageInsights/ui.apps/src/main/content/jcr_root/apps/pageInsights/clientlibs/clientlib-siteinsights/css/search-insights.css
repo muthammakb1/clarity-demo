@@ -1,7 +1,13 @@
+@media (min-width: 801px) {
+  .si-view[data-view="search-insights"] .kpi-cards {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
 .search-insights__tables {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }
@@ -40,7 +46,8 @@
   flex-direction: row;
   align-items: center;
   justify-content: flex-start;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
 }
 .searches-trend__legend-item {
   display: flex;

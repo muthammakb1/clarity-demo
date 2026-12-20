@@ -139,6 +139,14 @@
 
   var latestTrendRequest = 0;
 
+  // main.js calls load() shortly after; replies still on their way are for the old dates
+  $(document).on('si:daterange', function () {
+    latestRequest++;
+    latestTrendRequest++;
+    setSectionsLoading(true);
+    setChartLoading(true);
+  });
+
   function loadSearchesOverTime() {
     var range = SI.dateRange.get();
     var request = ++latestTrendRequest;

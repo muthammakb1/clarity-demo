@@ -11,11 +11,12 @@
 </script>
 <div class="site-insights" data-page="executive-summary">
     <div class="dashboard-layout">
-    <aside class="sidebar">
+    <aside class="sidebar" id="si-sidebar">
       <!-- Brand -->
       <div class="sidebar__brand">
         <img src="/etc.clientlibs/pageInsights/clientlibs/clientlib-siteinsights/resources/images/ap-logo.png" alt="Asian Paints" class="sidebar__logo" />
         <span class="sidebar__brand-name">asianpaints</span>
+        <button type="button" class="sidebar__close" aria-label="Close menu"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg></button>
       </div>
 
       <!-- Main navigation -->
@@ -80,9 +81,12 @@
         <span class="sidebar__notch-icon sidebar__notch-icon--expand"><svg class="lucide lucide-chevron-right" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg></span>
       </button>
     </aside>
+    <div class="sidebar-backdrop"></div>
 
     <div class="dashboard-layout__main">
       <header class="header">
+        <!-- Phones and tablets: opens the sidebar as a slide-in menu -->
+        <button type="button" class="header__menu-btn" aria-label="Open menu" aria-controls="si-sidebar" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" /></svg></button>
         <!-- Left — product name + page title + subtitle -->
         <div class="header__brand">
           <span class="header__product-name">Site Insights</span>
@@ -121,7 +125,7 @@
           </div>
           <button type="button" class="header__download-btn">
             <svg class="lucide lucide-download" xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></svg>
-            Download Report
+            <span><span class="header__download-word">Download </span>Report</span>
           </button>
         </div>
       </header>

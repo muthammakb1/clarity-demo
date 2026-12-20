@@ -1,15 +1,21 @@
 .channel-campaign-geo__tables {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
+}
+
+/* Campaign names have no spaces, so they may break anywhere instead of widening the table */
+.channel-campaign-geo__tables .data-table__td:first-child {
+  min-width: 110px;
+  overflow-wrap: anywhere;
 }
 
 .channel-campaign-geo__ai-section {
   grid-column: 1/-1;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
   align-items: start;
 }

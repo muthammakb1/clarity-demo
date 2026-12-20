@@ -73,7 +73,7 @@
   }
 
   function setLoading(loading) {
-    $('#top-forms-wrap, #top-form-pages-wrap').find('.si-loading-skeleton').prop('hidden', !loading);
+    $('.si-view[data-view="calculators-tools"] .si-loading-skeleton').prop('hidden', !loading);
   }
 
   SI.calculatorsTools = {

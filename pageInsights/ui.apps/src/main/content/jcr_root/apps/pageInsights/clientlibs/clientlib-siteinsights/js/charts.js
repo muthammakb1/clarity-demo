@@ -23,6 +23,17 @@
     return el;
   }
 
+  // Width of the widest label in px. Also measured in the fallback font, which the PDF export uses.
+  var measurer = document.createElement('canvas').getContext('2d');
+  function widestLabel(labels, fontSize) {
+    var widest = 0;
+    $.each(['Inter, sans-serif', 'sans-serif'], function (_, family) {
+      measurer.font = fontSize + 'px ' + family;
+      $.each(labels, function (_, text) { widest = Math.max(widest, measurer.measureText(text).width); });
+    });
+    return Math.ceil(widest);
+  }
+
   // CSS "ease" = cubic-bezier(0.25, 0.1, 0.25, 1)
   function cubicBezier(p1x, p1y, p2x, p2y) {
     function a(a1, a2) { return 1 - 3 * a2 + 3 * a1; }
@@ -200,7 +211,7 @@
     var $el = $(el);
     if (!$el.length) return;
     var margin = { top: 8, right: 8, left: 0, bottom: 0 };
-    var yAxisWidth = 32, xAxisHeight = 30;
+    var yAxisWidth = 32, xAxisHeight = 30, axisFontSize = 9;
     var uid = 'si-area-' + Math.random().toString(36).slice(2, 8);
     var animated = false;
 
@@ -209,14 +220,20 @@
     function render(animate_) {
       var W = $el.width(), H = $el.height();
       if (!W || !H) return;
-      var x0 = margin.left + yAxisWidth, x1 = W - margin.right;
-      var y0 = margin.top, y1 = H - margin.bottom - xAxisHeight;
-
       var xMin = data[0].x, xMax = data[data.length - 1].x;
       var yMax = 0;
       $.each(data, function (_, d) { yMax = Math.max(yMax, d.y); });
       var yTicks = niceTicks(yMax, 5);
       var yTop = yTicks[yTicks.length - 1];
+
+      // Room for the value labels on the left and for half of the last label on the right
+      var yLabels = $.map(yTicks, o.yTickLabel), xLabels = $.map(o.xTicks, o.xTickLabel);
+      var xLabelWidth = widestLabel(xLabels, axisFontSize);
+      var x0 = margin.left + Math.max(yAxisWidth, widestLabel(yLabels, axisFontSize) + 10);
+      var x1 = W - Math.max(margin.right, Math.ceil(xLabelWidth / 2) + 2);
+      var y0 = margin.top, y1 = H - margin.bottom - xAxisHeight;
+      // Show every label if they fit, otherwise every 2nd, 3rd, … counted back from the last one
+      var labelStep = Math.max(1, Math.ceil((xLabelWidth + 4) * (xLabels.length - 1) / (x1 - x0)));
 
       function sx(v) { return x0 + (v - xMin) / (xMax - xMin) * (x1 - x0); }
       function sy(v) { return y1 - v / yTop * (y1 - y0); }
@@ -248,15 +265,16 @@
       svg.appendChild(grid);
 
       // axes labels
-      var axisStyle = { 'font-size': 9, fill: '#7B8794' };
-      $.each(o.xTicks, function (_, v) {
+      var axisStyle = { 'font-size': axisFontSize, fill: '#7B8794' };
+      $.each(o.xTicks, function (i, v) {
+        if ((xLabels.length - 1 - i) % labelStep) return;
         var t = svgEl('text', $.extend({ x: sx(v), y: y1 + 8, dy: '0.71em', 'text-anchor': 'middle' }, axisStyle));
-        t.textContent = o.xTickLabel(v);
+        t.textContent = xLabels[i];
         svg.appendChild(t);
       });
-      $.each(yTicks, function (_, v) {
+      $.each(yTicks, function (i, v) {
         var t = svgEl('text', $.extend({ x: x0 - 8, y: sy(v), dy: '0.355em', 'text-anchor': 'end' }, axisStyle));
-        t.textContent = o.yTickLabel(v);
+        t.textContent = yLabels[i];
         svg.appendChild(t);
       });
 

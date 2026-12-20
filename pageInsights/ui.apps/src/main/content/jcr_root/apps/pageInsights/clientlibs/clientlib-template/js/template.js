@@ -222,7 +222,7 @@ function renderSidebar(rootEl, handlers = {}) {
 
                       <div class="metric-card-footer">
                         <span class="metric-card-caption">
-                          Traffic, Search, Campaigns
+                          Marketing and Analytics data
                         </span>
                       </div>
 

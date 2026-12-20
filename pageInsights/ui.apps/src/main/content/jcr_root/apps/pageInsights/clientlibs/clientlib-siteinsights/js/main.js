@@ -1,7 +1,8 @@
 /**
  * Site Insights — shared behaviour for every page (jQuery).
  *
- *  - Sidebar collapse / expand (state remembered across visits)
+ *  - Sidebar collapse / expand (state remembered across visits); on phones and
+ *    tablets it is a slide-in menu instead
  *  - Sidebar tabs switch the visible view in-page (URL never changes)
  *  - Date range picker (presets + custom From/To; shared across pages)
  *  - KPI "loading" shimmer whenever the date range changes
@@ -18,6 +19,8 @@
   var STORAGE_SIDEBAR = 'si-sidebar-collapsed';
   var STORAGE_RANGE   = 'si-date-range';
   var DEBOUNCE_MS     = 400;   // same debounce the original applied before re-querying
+  var PDF_WIDTH       = 1440;  // page width used for a report made on a phone or tablet
+  var MOBILE_MENU     = window.matchMedia('(max-width: 1000px)');   // same limit as responsive.css
 
   function storageGet(store, key) {
     try { return window[store].getItem(key); } catch (e) { return null; }
@@ -134,6 +137,28 @@
       apply(collapsed);
       storageSet('localStorage', STORAGE_SIDEBAR, collapsed ? '1' : '0');
     });
+  }
+
+  /* ─── Slide-in menu (phones and tablets) ───────────────────────────────── */
+
+  function initMobileMenu() {
+    var $html = $(document.documentElement);
+    var $open = $('.header__menu-btn');
+
+    function isOpen() { return $html.hasClass('si-menu-open'); }
+
+    function setOpen(open) {
+      if (open === isOpen()) return;
+      $html.toggleClass('si-menu-open', open);
+      $open.attr('aria-expanded', open ? 'true' : 'false');
+      if (MOBILE_MENU.matches) (open ? $('.sidebar__close') : $open).trigger('focus');
+    }
+
+    $open.on('click', function () { setOpen(true); });
+    $('.sidebar__close, .sidebar-backdrop').on('click', function () { setOpen(false); });
+    $('.sidebar').on('click', '.sidebar__nav-item[data-view]', function () { setOpen(false); });
+    $(document).on('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    MOBILE_MENU.addEventListener('change', function () { setOpen(false); });
   }
 
   /* ─── Views (sidebar tabs) ─────────────────────────────────────────────── */
@@ -261,6 +286,7 @@
     if (!$live.length) return;
 
     var debounceTimer = null;
+    var latestLoad = 0;
 
     function setLoading(loading) {
       $live.find('.kpi-card__value-shimmer').prop('hidden', !loading);
@@ -271,8 +297,9 @@
     // SI.searchInsights (search-insights.js) calls the search-insights API;
     // the shimmer shows on every live tile until both settle.
     function load() {
+      var current = ++latestLoad;
       setLoading(true);
-      var done = function () { setLoading(false); };
+      var done = function () { if (current === latestLoad) setLoading(false); };
       var calls = [];
       if (SI.siteInsights) calls.push(SI.siteInsights.load());
       if (SI.searchInsights) calls.push(SI.searchInsights.load());
@@ -283,6 +310,8 @@
     load(); // initial page load
 
     $(document).on('si:daterange', function () {
+      latestLoad++; // a reply for the old dates must not end the shimmer
+      setLoading(true);
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(load, DEBOUNCE_MS);
     });
@@ -375,8 +404,20 @@
         });
       }
 
+      var options = { scale: 1.5, useCORS: true, logging: false };
+      if (MOBILE_MENU.matches) {
+        // The report always has the desktop layout, also when made on a phone
+        options.windowWidth = PDF_WIDTH;
+        options.onclone = function (doc) {
+          // html2canvas copies the phone's sizes onto each chart; let them fill the wider cards
+          $(doc).find('.kpi-card__spark svg').css('width', '100%');
+          $(doc).find('.top-cities-map__svg').css({ width: '100%', height: 'auto' });
+          $(doc).find('.si-chart--bar, .si-chart--area').css({ width: '100%', height: '100%' });
+        };
+      }
+
       var saved = expandScrollables();
-      var job = window.html2canvas(element, { scale: 1.5, useCORS: true, logging: false })
+      var job = window.html2canvas(element, options)
         .then(function (canvas) {
           restoreScrollables(saved);
           var imgData   = canvas.toDataURL('image/png');
@@ -416,6 +457,7 @@
 
   $(function () {
     initSidebar();
+    initMobileMenu();
     initViews();
     initDatePicker();
     initKpiLoading();

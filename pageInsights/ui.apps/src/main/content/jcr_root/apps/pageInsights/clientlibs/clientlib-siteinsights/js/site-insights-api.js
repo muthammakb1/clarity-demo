@@ -322,10 +322,17 @@
     renderTopCities(topCitiesByUsers);
   }
 
-  // Top Landing Pages and Top Cities are covered by a shimmer until new data arrives
+  // Cards on both tabs are covered by a shimmer from the date change until new data arrives
   function setLoading(loading) {
-    $('#landing-pages-wrap, #top-cities-wrap').find('.si-loading-skeleton').prop('hidden', !loading);
+    $('.si-view[data-view="executive-summary"], .si-view[data-view="traffic-overview"]')
+      .find('.si-loading-skeleton').prop('hidden', !loading);
   }
+
+  // main.js calls load() shortly after; replies still on their way are for the old dates
+  $(document).on('si:daterange', function () {
+    latestRequest++;
+    setLoading(true);
+  });
 
   SI.siteInsights = {
     load: function () {
