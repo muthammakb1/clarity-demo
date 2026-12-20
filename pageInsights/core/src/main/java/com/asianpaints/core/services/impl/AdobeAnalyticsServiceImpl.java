@@ -764,8 +764,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         return out;
     }
 
+    // Top 10 cities by visits; one extra row is fetched so "Unspecified" can be dropped.
     private ArrayNode fetchTopCities(String dateRange, String token) throws Exception {
-        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/geocity", "metrics/visits");
+        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/geocity", 11, "metrics/visits");
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
         double total = number(getIdx(asArray(data.at("/summaryData/totals")), 0));
@@ -773,8 +774,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
         for (JsonNode row : rows) {
+            if (out.size() >= 10) break;
             String raw = text(row, "value");
-            if (raw == null) continue;
+            if (raw == null || "unspecified".equalsIgnoreCase(raw)) continue;
             int paren = raw.indexOf(" (");
             double visits = number(getIdx(asArray(row.path("data")), 0));
             ObjectNode item = mapper.createObjectNode();

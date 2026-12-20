@@ -90,7 +90,28 @@
     'Patna':         { lat: 25.5941, lon: 85.1376 },
     'Noida':         { lat: 28.5355, lon: 77.3910 },
     'Gurgaon':       { lat: 28.4595, lon: 77.0266 },
-    'Gurugram':      { lat: 28.4595, lon: 77.0266 }
+    'Gurugram':      { lat: 28.4595, lon: 77.0266 },
+    'New Delhi':     { lat: 28.6139, lon: 77.2090 },
+    'Bangalore':     { lat: 12.9716, lon: 77.5946 },
+    'Thane':         { lat: 19.2183, lon: 72.9781 },
+    'Navi Mumbai':   { lat: 19.0330, lon: 73.0297 },
+    'Nashik':        { lat: 19.9975, lon: 73.7898 },
+    'Vadodara':      { lat: 22.3072, lon: 73.1812 },
+    'Rajkot':        { lat: 22.3039, lon: 70.8022 },
+    'Kanpur':        { lat: 26.4499, lon: 80.3319 },
+    'Varanasi':      { lat: 25.3176, lon: 82.9739 },
+    'Agra':          { lat: 27.1767, lon: 78.0081 },
+    'Ghaziabad':     { lat: 28.6692, lon: 77.4538 },
+    'Faridabad':     { lat: 28.4089, lon: 77.3178 },
+    'Ludhiana':      { lat: 30.9010, lon: 75.8573 },
+    'Dehradun':      { lat: 30.3165, lon: 78.0322 },
+    'Guwahati':      { lat: 26.1445, lon: 91.7362 },
+    'Bhubaneswar':   { lat: 20.2961, lon: 85.8245 },
+    'Ranchi':        { lat: 23.3441, lon: 85.3096 },
+    'Raipur':        { lat: 21.2514, lon: 81.6296 },
+    'Vijayawada':    { lat: 16.5062, lon: 80.6480 },
+    'Madurai':       { lat: 9.9252,  lon: 78.1198 },
+    'Thiruvananthapuram': { lat: 8.5241, lon: 76.9366 }
   };
 
   // Calibrated equirectangular projection for the map's 612 × 696 viewBox.
@@ -301,10 +322,17 @@
     renderTopCities(topCitiesByUsers);
   }
 
+  // Top Landing Pages and Top Cities are covered by a shimmer until new data arrives
+  function setLoading(loading) {
+    $('#landing-pages-wrap, #top-cities-wrap').find('.si-loading-skeleton').prop('hidden', !loading);
+  }
+
   SI.siteInsights = {
     load: function () {
       var range = SI.dateRange.get();
       var request = ++latestRequest;
+
+      setLoading(true);
 
       return $.ajax({
         url: API_PATH,
@@ -316,10 +344,12 @@
         var insights = (data && data.trafficInsights) || {};
         lastMetrics = insights.siteAnalyticsMetrics || {};
         render(lastMetrics, insights.trafficByChannel, insights.topLandingPages, insights.topCitiesByUsers);
+        setLoading(false);
       }).fail(function (xhr) {
         if (request !== latestRequest) return;
         if (window.console) console.error('[Site Insights API]', xhr.status, xhr.statusText);
         render({}, [], [], []);
+        setLoading(false);
         if (SI.toast && SI.toast.error) SI.toast.error('Could not load site insights data.');
       });
     }

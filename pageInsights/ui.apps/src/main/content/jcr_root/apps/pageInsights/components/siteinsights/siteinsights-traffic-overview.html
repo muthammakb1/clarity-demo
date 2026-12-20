@@ -93,7 +93,8 @@
                 <h2 class="top-pages-table__title">Top Landing Pages</h2>
               </div>
             </div>
-            <div class="data-table-wrap">
+            <div class="data-table-wrap" id="landing-pages-wrap">
+              <div class="si-loading-skeleton" aria-hidden="true"><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div></div>
               <table class="data-table">
                 <thead class="data-table__head"><tr><th class="data-table__th" scope="col">Landing Page</th><th class="data-table__th" scope="col">Visits</th><th class="data-table__th" scope="col">% of Total</th><th class="data-table__th" scope="col">Bounce Rate</th></tr></thead>
                 <!-- Populated by site-insights-api.js from trafficInsights.topLandingPages -->
@@ -105,7 +106,8 @@
             <div class="top-cities-map__header">
               <h2 class="top-cities-map__title">Top Cities by Users</h2>
             </div>
-            <div class="top-cities-map__body">
+            <div class="top-cities-map__body" id="top-cities-wrap">
+              <div class="si-loading-skeleton" aria-hidden="true"><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div><div class="si-loading-skeleton__row"></div></div>
               <!-- Populated by site-insights-api.js from trafficInsights.topCitiesByUsers -->
               <ol class="top-cities-map__list" id="top-cities-list"></ol>
               <div class="top-cities-map__map-wrap" id="cities-map"></div>
