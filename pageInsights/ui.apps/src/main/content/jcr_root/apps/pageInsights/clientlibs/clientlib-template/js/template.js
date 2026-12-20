@@ -200,9 +200,7 @@ function renderSidebar(rootEl, handlers = {}) {
 
                         <div class="metric-card-left">
                           <div class="metric-icon-box">
-                            <svg width="32" height="32" fill="currentColor" viewBox="0 0 24 24">
-                              <path d="M10 2a8 8 0 015.292 13.708l4 4-1.414 1.414-4-4A8 8 0 1110 2zm0 2a6 6 0 100 12 6 6 0 000-12z"/>
-                            </svg>
+                            <img src="/etc.clientlibs/pageInsights/clientlibs/clientlib-insights/resources/images/site-insights.svg" alt="Site Insights" />
                           </div>
 
                           <div>
