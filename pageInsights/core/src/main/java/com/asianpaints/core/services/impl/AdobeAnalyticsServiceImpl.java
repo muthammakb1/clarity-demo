@@ -38,6 +38,26 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
 
     private static final Logger log = LoggerFactory.getLogger(AdobeAnalyticsServiceImpl.class);
 
+    // Tool Performance: only these pages are reported
+    private static final List<String> TOOL_PAGES = List.of(
+            "in::home-colour-guide",
+            "in::resources:tools:paint-quotation-tool",
+            "in::resources:tools:paint-budget-calculator",
+            "in::resources:tools:waterproofing-budget-calculator",
+            "in::resources:tools:interior-texture-finder-tool",
+            "in::resources:tools:paint-finish-tool",
+            "in::resources:tools:interior-design-solutions-calculator",
+            "in::resources:tools:wood-finish-selection-tool",
+            "in::resources:tools:kitchen-cost-calculator");
+
+    // Each tool type has its own start and submit event. Same order in both lists:
+    // paint calculators, colour guide, paint finish, wood finish, texture finder, kitchen cost
+    private static final List<String> TOOL_START_METRICS = List.of("metrics/event301", "metrics/event14",
+            "metrics/event350", "metrics/event341", "metrics/event62", "metrics/event374");
+    private static final List<String> TOOL_SUBMIT_METRICS = List.of("metrics/event303", "metrics/event15",
+            "metrics/event352", "metrics/event342", "metrics/event63", "metrics/event376");
+    private static final String TOOL_SEGMENT_ID = "s200000889_6b2802b32e7ca026e356bc59";
+
     private final ObjectMapper mapper = new ObjectMapper();
     private CloseableHttpClient http;
     private ExecutorService executor;
@@ -567,10 +587,13 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         CompletableFuture<ArrayNode> pagesF = runSection("topPagesWithFormSubmission", errors,
                 () -> fetchFormSubmissionsBy(dateRange, token, "variables/evar54", "pageName"),
                 mapper.createArrayNode());
+        CompletableFuture<ArrayNode> toolsF = runSection("toolPerformance", errors,
+                () -> fetchToolPerformance(dateRange, token), mapper.createArrayNode());
 
         ObjectNode result = mapper.createObjectNode();
         result.set("topPerformingForms", formsF.join());
         result.set("topPagesWithFormSubmission", pagesF.join());
+        result.set("toolPerformance", toolsF.join());
         // Placeholders until the Adobe report definitions for these sections are shared
         result.set("conversionContributionByJourney", mapper.createArrayNode());
         result.set("formSubmissionsOnMiniForm", mapper.createArrayNode());
@@ -603,6 +626,63 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             out.add(item);
         }
         return out;
+    }
+
+    /**
+     * Visits, tool starts, tool submits and form submits of every page in TOOL_PAGES, most visited first.
+     * Conversion Rate = Form Submit / Total Visits * 100
+     */
+    private ArrayNode fetchToolPerformance(String dateRange, String token) throws Exception {
+        List<String> metrics = new ArrayList<>();
+        metrics.add("metrics/visits");
+        metrics.addAll(TOOL_START_METRICS);
+        metrics.addAll(TOOL_SUBMIT_METRICS);
+        metrics.add("metrics/event9");
+
+        // The segment also returns other pages, so fetch enough rows to always include the tool pages
+        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/evar54", 200,
+                metrics.toArray(new String[0]));
+        ObjectNode segment = obj("type", "segment");
+        segment.put("segmentId", TOOL_SEGMENT_ID);
+        ((ArrayNode) body.get("globalFilters")).add(segment);
+        JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
+        return parseToolPerformance(data);
+    }
+
+    /**
+     * Columns of a row: visits | one start metric per tool type | one submit metric per tool type | form submits.
+     * A page only fills the start and submit column of its own tool type; the others hold 0 or a few
+     * stray hits. The largest value of each group is therefore the page's own value.
+     */
+    static ArrayNode parseToolPerformance(JsonNode data) {
+        ArrayNode out = new ArrayNode(JsonNodeFactory.instance);
+        ArrayNode rows = asArray(data.path("rows"));
+        if (rows == null) return out;
+        int firstSubmit = 1 + TOOL_START_METRICS.size();
+        int formSubmitColumn = firstSubmit + TOOL_SUBMIT_METRICS.size();
+
+        for (JsonNode row : rows) {
+            String page = text(row, "value");
+            if (page == null || !TOOL_PAGES.contains(page)) continue;
+            ArrayNode d = asArray(row.path("data"));
+            double visits = number(getIdx(d, 0));
+            double formSubmits = number(getIdx(d, formSubmitColumn));
+            ObjectNode item = new ObjectNode(JsonNodeFactory.instance);
+            item.put("toolPage", page);
+            item.put("totalVisits", Math.round(visits));
+            item.put("toolStarts", Math.round(largest(d, 1, firstSubmit)));
+            item.put("toolSubmits", Math.round(largest(d, firstSubmit, formSubmitColumn)));
+            item.put("formSubmits", Math.round(formSubmits));
+            item.put("conversionRate", round2(visits > 0 ? (formSubmits / visits) * 100 : 0));
+            out.add(item);
+        }
+        return out;
+    }
+
+    private static double largest(ArrayNode values, int from, int to) {
+        double max = 0;
+        for (int i = from; i < to; i++) max = Math.max(max, number(getIdx(values, i)));
+        return max;
     }
 
     private ArrayNode fetchTopBlogs(String dateRange, String token) throws Exception {

@@ -1,7 +1,8 @@
 /**
  * Channel, Campaign & GEO — loads /bin/analytics/channel-campaign-geo for the
  * selected date range and fills Channel Performance, Top Campaigns and the
- * AI Traffic Data card.
+ * AI Traffic Data card, plus the Executive Summary's "Conversions - Marketing
+ * Channels" card, which shows the same channel data.
  */
 (function ($) {
   'use strict';
@@ -101,13 +102,14 @@
   }
 
   function setLoading(loading) {
-    $('#channel-performance-wrap, #top-campaigns-wrap, #ai-sources-wrap')
+    $('#channel-performance-wrap, #top-campaigns-wrap, #ai-sources-wrap, .channel-conversions')
       .find('.si-loading-skeleton').prop('hidden', !loading);
     $('#ai-total-visits, #ai-percent-total').toggleClass('is-loading', loading);
   }
 
   function render(d) {
     renderTable('#channel-performance-body', d.channelPerformance, 'channel');
+    SI.renderChannelConversions(d.channelPerformance);
     renderTable('#top-campaigns-body', d.topCampaigns, 'campaign');
     renderAiTraffic(d.aiTrafficData);
   }

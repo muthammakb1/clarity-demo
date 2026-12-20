@@ -1,6 +1,7 @@
 /**
  * Forms & Calculators — loads /bin/analytics/calculators-tools for the selected
- * date range and fills Top Performing Forms and Top 10 Pages with Form Submission.
+ * date range and fills Top Performing Forms, Top 10 Pages with Form Submission and
+ * Tool Performance.
  * The "Form submissions on mini form" and "Device by form submits" donuts still
  * use static data until their API is defined. "Total conversions - Organic" follows
  * the date picker, but its monthly values are also dummy data for now.
@@ -67,9 +68,30 @@
     });
   }
 
+  // "in::resources:tools:paint-quotation-tool" -> "Paint Quotation Tool"
+  function toolName(raw) {
+    return String(raw || '').split(':').pop().replace(/-/g, ' ')
+      .replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+  }
+
+  function renderToolPerformance(list) {
+    var rows = $.isArray(list) ? list : [];
+    var $body = $('#tool-performance-body').empty();
+    $.each(rows, function (_, r) {
+      var $row = $('<tr class="data-table__row"></tr>').append(
+        $('<td class="data-table__td"></td>').attr('title', pagePath(r.toolPage)).text(toolName(r.toolPage)));
+      var rate = typeof r.conversionRate === 'number' ? r.conversionRate.toFixed(2) + '%' : '';
+      $.each([whole(r.totalVisits), whole(r.toolStarts), whole(r.toolSubmits), whole(r.formSubmits), rate], function (_, text) {
+        $('<td class="data-table__td"></td>').text(text || '\u2013').appendTo($row);
+      });
+      $row.appendTo($body);
+    });
+  }
+
   function render(d) {
     renderTable('#top-forms-body', d.topPerformingForms, function (r) { return r.formName; });
     renderTable('#top-form-pages-body', d.topPagesWithFormSubmission, function (r) { return pagePath(r.pageName); });
+    renderToolPerformance(d.toolPerformance);
   }
 
   function setLoading(loading) {

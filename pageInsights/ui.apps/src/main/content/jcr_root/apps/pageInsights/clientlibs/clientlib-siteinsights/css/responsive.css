@@ -309,6 +309,7 @@
     position: sticky;
     left: 0;
     background-color: #FFFFFF;
+    overflow-wrap: break-word; /* whole words: the column may be wider here */
   }
   .tool-performance .data-table__th:first-child {
     background-color: #EEF2FF;

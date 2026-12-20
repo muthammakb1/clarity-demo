@@ -1,7 +1,9 @@
 /**
  * Executive Summary — Monthly Performance, YTD Performance, Top 10 Pages and
- * Conversions by marketing channel. All four use dummy data until their API is
- * defined; Monthly Performance already follows the date picker.
+ * Conversions by marketing channel. The first three use dummy data until their
+ * API is defined; Monthly Performance already follows the date picker.
+ * Conversions by marketing channel shows the Channel Performance data that
+ * channel-campaign-geo.js loads.
  * (The KPI tiles and the login and app-downloads donuts are filled by
  * site-insights-api.js from the API response.)
  */
@@ -40,19 +42,6 @@
     { page: '/campaign/page-5',   visits: 92542,  rate: 0.01 },
     { page: '/search-results',    visits: 91928,  rate: 0.38 },
     { page: '/campaign/page-6',   visits: 90715,  rate: 3.02 }
-  ];
-
-  var CHANNEL_CONVERSIONS = [
-    { channel: 'Affiliates',        rate: 0.02 },
-    { channel: 'Natural Search',    rate: 2.49 },
-    { channel: 'Paid Search',       rate: 6.17 },
-    { channel: 'Social Media',      rate: 1.28 },
-    { channel: 'Direct',            rate: 2.20 },
-    { channel: 'Email',             rate: 2.96 },
-    { channel: 'Internal',          rate: 5.20 },
-    { channel: 'Display',           rate: 2.06 },
-    { channel: 'Referring Domains', rate: 9.69 },
-    { channel: 'Social Networks',   rate: 2.97 }
   ];
 
   /* ─── Formatting ───────────────────────────────────────────────────────── */
@@ -133,11 +122,22 @@
     $.each(rows, function (_, r) {
       $('<li class="rank-list__row"></li>').append(
         $('<span class="rank-list__name"></span>').attr('title', r.name).text(r.name),
-        $('<div></div>').append($('<div class="rank-list__bar"></div>').css('width', r.value / max * 100 + '%')),
+        $('<div></div>').append($('<div class="rank-list__bar"></div>').css('width', (max > 0 ? r.value / max * 100 : 0) + '%')),
         $.map(r.labels, function (label) { return $('<span class="rank-list__value"></span>').text(label)[0]; })
       ).appendTo($list);
     });
   }
+
+  /** channels: channelPerformance rows of the channel-campaign-geo API */
+  SI.renderChannelConversions = function (channels) {
+    var rows = $.grep($.isArray(channels) ? channels : [], function (c) {
+      return typeof c.conversionRate === 'number' && isFinite(c.conversionRate);
+    });
+    rows.sort(function (a, b) { return b.conversionRate - a.conversionRate; });
+    renderRankList('#channel-conversions-list', $.map(rows, function (c) {
+      return { name: c.channel, value: c.conversionRate, labels: [percent(c.conversionRate)] };
+    }));
+  };
 
   $(function () {
     if (!$('#ytd-list').length) return;
@@ -146,10 +146,6 @@
     renderRankList('#top-pages-list', $.map(TOP_PAGES, function (p) {
       return { name: p.page, value: p.visits, labels: [whole(p.visits), percent(p.rate)] };
     }));
-    renderRankList('#channel-conversions-list', $.map(
-      CHANNEL_CONVERSIONS.slice().sort(function (a, b) { return b.rate - a.rate; }),
-      function (c) { return { name: c.channel, value: c.rate, labels: [percent(c.rate)] }; }
-    ));
 
     SI.onView('executive-summary', drawMonthly);
     $(document).on('si:daterange', drawMonthly);
