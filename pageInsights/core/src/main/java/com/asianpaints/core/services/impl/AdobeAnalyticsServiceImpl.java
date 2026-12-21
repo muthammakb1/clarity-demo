@@ -509,7 +509,7 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
      */
     private ArrayNode fetchVisitsBounceLeadsRows(String dateRange, String token, String dimension,
                                                  String labelField) throws Exception {
-        ObjectNode body = buildDimensionRequestBody(dateRange, dimension, 10,
+        ObjectNode body = buildDimensionRequestBody(dateRange, dimension, 11,
                 "metrics/visits", "metrics/bounces", "metrics/event9");
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
@@ -517,8 +517,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
         for (JsonNode row : rows) {
+            if (out.size() >= 10) break;
             String name = text(row, "value");
-            if (name == null) continue;
+            if (name == null || "unspecified".equalsIgnoreCase(name)) continue;
             ArrayNode d = asArray(row.path("data"));
             double visits = number(getIdx(d, 0));
             double bounces = number(getIdx(d, 1));
@@ -536,7 +537,7 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     }
 
     private ObjectNode fetchAiTrafficData(String dateRange, String token) throws Exception {
-        ObjectNode aiBody = buildSegmentDimensionRequestBody(dateRange, "variables/referrer", 10, "AI_Traffic",
+        ObjectNode aiBody = buildSegmentDimensionRequestBody(dateRange, "variables/referrer", 6, "AI_Traffic",
                 "s200000889_68d2680bdce3f91fc731fc7d", "AI Traffic", "AI Traffic Leads");
         // totals are independent of the dimension/limit, so a 1-row report is enough
         ObjectNode totalBody = buildDimensionRequestBody(dateRange, "variables/marketingchannel", 1, "metrics/visits");
@@ -563,8 +564,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ArrayNode rows = asArray(aiData.path("rows"));
         if (rows != null) {
             for (JsonNode row : rows) {
+                if (sources.size() >= 5) break;
                 String source = text(row, "value");
-                if (source == null) continue;
+                if (source == null || "unspecified".equalsIgnoreCase(source)) continue;
                 ObjectNode item = mapper.createObjectNode();
                 item.put("source", source);
                 item.put("visits", Math.round(number(getIdx(asArray(row.path("data")), 0))));
@@ -825,15 +827,16 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     }
 
     private ArrayNode fetchTopBlogs(String dateRange, String token) throws Exception {
-        ObjectNode body = buildBlogDimensionRequestBody(dateRange, "variables/evar54", 10);
+        ObjectNode body = buildBlogDimensionRequestBody(dateRange, "variables/evar54", 11);
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
         ArrayNode out = mapper.createArrayNode();
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
         for (JsonNode row : rows) {
+            if (out.size() >= 10) break;
             String title = text(row, "value");
-            if (title == null) continue;
+            if (title == null || "unspecified".equalsIgnoreCase(title)) continue;
             ArrayNode d = asArray(row.path("data"));
             double visits = number(getIdx(d, 0));
             double leads = number(getIdx(d, 1));
@@ -942,7 +945,7 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     }
 
     private ArrayNode fetchTrafficByChannel(String dateRange, String token) throws Exception {
-        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/marketingchannel",
+        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/marketingchannel", 6,
                 "metrics/visits", "metrics/bounces", "metrics/event9");
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
@@ -950,8 +953,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
         for (JsonNode row : rows) {
+            if (out.size() >= 5) break;
             String name = text(row, "value");
-            if (name == null) continue;
+            if (name == null || "unspecified".equalsIgnoreCase(name)) continue;
             ObjectNode item = mapper.createObjectNode();
             item.put("channel", "Natural Search".equalsIgnoreCase(name) ? "Organic Search" : name);
             item.put("visits", Math.round(number(getIdx(asArray(row.path("data")), 0))));
@@ -961,7 +965,7 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     }
 
     private ArrayNode fetchTopLandingPages(String dateRange, String token) throws Exception {
-        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/evar54",
+        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/evar54", 6,
                 "metrics/visits", "metrics/entries", "metrics/bounces", "metrics/event9");
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
@@ -970,8 +974,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
         for (JsonNode row : rows) {
+            if (out.size() >= 5) break;
             String page = text(row, "value");
-            if (page == null) continue;
+            if (page == null || "unspecified".equalsIgnoreCase(page)) continue;
             ArrayNode d = asArray(row.path("data"));
             double visits = number(getIdx(d, 0));
             double bounces = number(getIdx(d, 2));
