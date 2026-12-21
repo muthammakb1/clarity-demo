@@ -585,14 +585,16 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
                 () -> fetchFormSubmissionsBy(dateRange, token, "variables/evar17", "formName"),
                 mapper.createArrayNode());
         CompletableFuture<ArrayNode> pagesF = runSection("topPagesWithFormSubmission", errors,
-                () -> fetchFormSubmissionsBy(dateRange, token, "variables/evar54", "pageName"),
-                mapper.createArrayNode());
+                () -> fetchTopPages(dateRange, token, false), mapper.createArrayNode());
+        CompletableFuture<ArrayNode> topPagesF = runSection("topPages", errors,
+                () -> fetchTopPages(dateRange, token, true), mapper.createArrayNode());
         CompletableFuture<ArrayNode> toolsF = runSection("toolPerformance", errors,
                 () -> fetchToolPerformance(dateRange, token), mapper.createArrayNode());
 
         ObjectNode result = mapper.createObjectNode();
         result.set("topPerformingForms", formsF.join());
         result.set("topPagesWithFormSubmission", pagesF.join());
+        result.set("topPages", topPagesF.join());
         result.set("toolPerformance", toolsF.join());
         // Placeholders until the Adobe report definitions for these sections are shared
         result.set("conversionContributionByJourney", mapper.createArrayNode());
@@ -623,6 +625,41 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             ObjectNode item = mapper.createObjectNode();
             item.put(labelField, name);
             item.put("formSubmissions", Math.round(number(getIdx(asArray(row.path("data")), 0))));
+            out.add(item);
+        }
+        return out;
+    }
+
+    /**
+     * Top 10 pages (variables/evar54), skipping "Unspecified": visits = metrics/visits,
+     * formSubmissions = metrics/event9, conversionRate = formSubmissions / visits * 100.
+     * byVisits true: most visited first ("Top 10 Pages" on Executive Summary).
+     * byVisits false: most form submissions first ("Top 10 Pages with Form Submission").
+     * Adobe sorts the rows by the first metric, so the sort metric is requested first.
+     */
+    private ArrayNode fetchTopPages(String dateRange, String token, boolean byVisits) throws Exception {
+        ObjectNode body = byVisits
+                ? buildDimensionRequestBody(dateRange, "variables/evar54", 11, "metrics/visits", "metrics/event9")
+                : buildDimensionRequestBody(dateRange, "variables/evar54", 11, "metrics/event9", "metrics/visits");
+        int visitsColumn = byVisits ? 0 : 1;
+        int formsColumn = byVisits ? 1 : 0;
+        JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
+
+        ArrayNode out = mapper.createArrayNode();
+        ArrayNode rows = asArray(data.path("rows"));
+        if (rows == null) return out;
+        for (JsonNode row : rows) {
+            if (out.size() >= 10) break;
+            String page = text(row, "value");
+            if (page == null || "unspecified".equalsIgnoreCase(page)) continue;
+            ArrayNode d = asArray(row.path("data"));
+            double visits = number(getIdx(d, visitsColumn));
+            double formSubmissions = number(getIdx(d, formsColumn));
+            ObjectNode item = mapper.createObjectNode();
+            item.put("pageName", page);
+            item.put("visits", Math.round(visits));
+            item.put("formSubmissions", Math.round(formSubmissions));
+            item.put("conversionRate", round2(visits > 0 ? (formSubmissions / visits) * 100 : 0));
             out.add(item);
         }
         return out;
@@ -707,8 +744,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         return out;
     }
 
+    // Top 10 blog categories by visits; one extra row is fetched so "Unspecified" can be dropped.
     private ArrayNode fetchTopBlogCategories(String dateRange, String token) throws Exception {
-        ObjectNode body = buildBlogDimensionRequestBody(dateRange, "variables/evar34", 10);
+        ObjectNode body = buildBlogDimensionRequestBody(dateRange, "variables/evar34", 11);
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
         double totalVisits = number(getIdx(asArray(data.at("/summaryData/totals")), 0));
@@ -716,8 +754,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
         for (JsonNode row : rows) {
+            if (out.size() >= 10) break;
             String category = text(row, "value");
-            if (category == null) continue;
+            if (category == null || "unspecified".equalsIgnoreCase(category)) continue;
             ArrayNode d = asArray(row.path("data"));
             double visits = number(getIdx(d, 0));
             double leads = number(getIdx(d, 1));

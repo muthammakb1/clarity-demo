@@ -108,6 +108,12 @@
     return months;
   };
 
+  /** Adobe page name as a path: "in::colour-catalogue:grey-wall-colours" -> "/colour-catalogue/grey-wall-colours" */
+  SI.pagePath = function (raw) {
+    var p = String(raw || '').replace(/^in::\s*/, '').replace(/:/g, '/');
+    return p.charAt(0) === '/' ? p : '/' + p;
+  };
+
   /* ─── Sidebar ──────────────────────────────────────────────────────────── */
 
   function initSidebar() {

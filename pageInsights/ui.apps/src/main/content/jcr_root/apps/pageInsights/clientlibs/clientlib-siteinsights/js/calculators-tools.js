@@ -1,7 +1,8 @@
 /**
  * Forms & Calculators — loads /bin/analytics/calculators-tools for the selected
  * date range and fills Top Performing Forms, Top 10 Pages with Form Submission and
- * Tool Performance.
+ * Tool Performance, plus the Executive Summary's "Top 10 Pages" card, which comes
+ * from the same response (topPages).
  * The "Form submissions on mini form" and "Device by form submits" donuts still
  * use static data until their API is defined. "Total conversions - Organic" follows
  * the date picker, but its monthly values are also dummy data for now.
@@ -50,12 +51,6 @@
     return typeof v === 'number' && isFinite(v) ? Math.round(v).toLocaleString('en-US') : '';
   }
 
-  // "in::colour-catalogue:grey-wall-colours" -> "/colour-catalogue/grey-wall-colours"
-  function pagePath(raw) {
-    var p = String(raw || '').replace(/^in::\s*/, '').replace(/:/g, '/');
-    return p.charAt(0) === '/' ? p : '/' + p;
-  }
-
   function renderTable(bodySel, list, labelFn) {
     var rows = $.isArray(list) ? list : [];
     var $body = $(bodySel).empty();
@@ -79,7 +74,7 @@
     var $body = $('#tool-performance-body').empty();
     $.each(rows, function (_, r) {
       var $row = $('<tr class="data-table__row"></tr>').append(
-        $('<td class="data-table__td"></td>').attr('title', pagePath(r.toolPage)).text(toolName(r.toolPage)));
+        $('<td class="data-table__td"></td>').attr('title', SI.pagePath(r.toolPage)).text(toolName(r.toolPage)));
       var rate = typeof r.conversionRate === 'number' ? r.conversionRate.toFixed(2) + '%' : '';
       $.each([whole(r.totalVisits), whole(r.toolStarts), whole(r.toolSubmits), whole(r.formSubmits), rate], function (_, text) {
         $('<td class="data-table__td"></td>').text(text || '\u2013').appendTo($row);
@@ -90,12 +85,13 @@
 
   function render(d) {
     renderTable('#top-forms-body', d.topPerformingForms, function (r) { return r.formName; });
-    renderTable('#top-form-pages-body', d.topPagesWithFormSubmission, function (r) { return pagePath(r.pageName); });
+    renderTable('#top-form-pages-body', d.topPagesWithFormSubmission, function (r) { return SI.pagePath(r.pageName); });
     renderToolPerformance(d.toolPerformance);
+    SI.renderTopPages(d.topPages);
   }
 
   function setLoading(loading) {
-    $('.si-view[data-view="calculators-tools"] .si-loading-skeleton').prop('hidden', !loading);
+    $('.si-view[data-view="calculators-tools"], .top-pages').find('.si-loading-skeleton').prop('hidden', !loading);
   }
 
   SI.calculatorsTools = {

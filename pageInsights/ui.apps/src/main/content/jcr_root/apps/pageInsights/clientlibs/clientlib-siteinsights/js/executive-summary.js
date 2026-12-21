@@ -1,7 +1,8 @@
 /**
  * Executive Summary — Monthly Performance, YTD Performance, Top 10 Pages and
- * Conversions by marketing channel. The first three use dummy data until their
+ * Conversions by marketing channel. The first two use dummy data until their
  * API is defined; Monthly Performance already follows the date picker.
+ * Top 10 Pages shows the topPages data that calculators-tools.js loads.
  * Conversions by marketing channel shows the Channel Performance data that
  * channel-campaign-geo.js loads.
  * (The KPI tiles and the login and app-downloads donuts are filled by
@@ -31,21 +32,9 @@
     { name: 'Conversion Rate', current: 2.89,     last: 2.71, isRate: true }
   ];
 
-  var TOP_PAGES = [
-    { page: '/campaign/page-1',   visits: 676700, rate: 0 },
-    { page: '/campaign/page-2',   visits: 612306, rate: 0.01 },
-    { page: '/campaign/page-3',   visits: 359068, rate: 0.04 },
-    { page: '/colour-catalogue',  visits: 286123, rate: 0.61 },
-    { page: '/',                  visits: 205330, rate: 1.66 },
-    { page: '/campaign/page-4',   visits: 200761, rate: 7.66 },
-    { page: '/home-painting',     visits: 106273, rate: 5.76 },
-    { page: '/campaign/page-5',   visits: 92542,  rate: 0.01 },
-    { page: '/search-results',    visits: 91928,  rate: 0.38 },
-    { page: '/campaign/page-6',   visits: 90715,  rate: 3.02 }
-  ];
-
   /* ─── Formatting ───────────────────────────────────────────────────────── */
 
+  function isNum(v) { return typeof v === 'number' && isFinite(v); }
   function whole(v) { return Math.round(v).toLocaleString('en-US'); }
   function percent(v) { return v.toFixed(2) + '%'; }
 
@@ -128,6 +117,18 @@
     });
   }
 
+  /** pages: topPages rows of the calculators-tools API, most visited first */
+  SI.renderTopPages = function (pages) {
+    var rows = $.grep($.isArray(pages) ? pages : [], function (p) { return isNum(p.visits); });
+    renderRankList('#top-pages-list', $.map(rows, function (p) {
+      return {
+        name: SI.pagePath(p.pageName),
+        value: p.visits,
+        labels: [whole(p.visits), isNum(p.conversionRate) ? percent(p.conversionRate) : '\u2013']
+      };
+    }));
+  };
+
   /** channels: channelPerformance rows of the channel-campaign-geo API */
   SI.renderChannelConversions = function (channels) {
     var rows = $.grep($.isArray(channels) ? channels : [], function (c) {
@@ -143,9 +144,6 @@
     if (!$('#ytd-list').length) return;
 
     renderYtd();
-    renderRankList('#top-pages-list', $.map(TOP_PAGES, function (p) {
-      return { name: p.page, value: p.visits, labels: [whole(p.visits), percent(p.rate)] };
-    }));
 
     SI.onView('executive-summary', drawMonthly);
     $(document).on('si:daterange', drawMonthly);
