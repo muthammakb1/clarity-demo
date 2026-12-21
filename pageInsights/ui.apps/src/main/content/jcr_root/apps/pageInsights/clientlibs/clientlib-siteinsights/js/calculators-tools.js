@@ -28,6 +28,7 @@
 
   /**
    * list: organicConversions of the API, newest month first ({ month: "Dec 2026", formSubmissions }).
+   * The bars run oldest to newest (Oct, Nov, Dec), with the newest month darkest.
    * The bar chart waits for its container to have a size, so it can be drawn while the view is hidden.
    */
   function drawOrganicConversions(list) {
@@ -44,7 +45,7 @@
     }
     SI.charts.bar($chart, $.map(rows, function (r, i) {
       return { name: r.month, value: r.formSubmissions, color: SI.charts.MONTH_COLORS[i] };
-    }), {
+    }).reverse(), {
       yTickLabel: function (v) { return v >= 1000 ? v / 1000 + 'K' : String(v); },
       valueLabel: whole,
       unit: 'form submits'
