@@ -5,8 +5,8 @@
  * Executive Summary's "Top 10 Pages" card, which comes from the same response (topPages).
  * The "Device by form submits" donut is drawn by SI.renderDeviceFormSubmits, which
  * site-insights-api.js calls with the traffic-insights site metrics.
- * "Total conversions - Organic" follows the date picker, but its monthly values are
- * dummy data for now.
+ * "Total conversions - Organic" (organicConversions) shows the month of the
+ * calendar's "To" date and the two months before it, each a complete month.
  */
 (function ($) {
   'use strict';
@@ -26,22 +26,25 @@
   // Same device colours as "Traffic by Device" on Traffic Overview
   var DEVICE_COLORS = { mobile: '#6C63FF', desktop: '#1CB5B2' };
 
-  // Dummy data: organic form submits per calendar month, Jan to Dec
-  var ORGANIC_FORM_SUBMITS = [28640, 26915, 30280, 33750, 35120, 29860, 31402, 41209, 43195, 45870, 38540, 34310];
-
-  /** The "From" month picked in the calendar and the two months before it, newest first. */
-  function organicConversions() {
-    return $.map(SI.recentMonths(3), function (month, i) {
-      return {
-        name: month.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-        value: ORGANIC_FORM_SUBMITS[month.getMonth()],
-        color: SI.charts.MONTH_COLORS[i]
-      };
+  /**
+   * list: organicConversions of the API, newest month first ({ month: "Dec 2026", formSubmissions }).
+   * The bar chart waits for its container to have a size, so it can be drawn while the view is hidden.
+   */
+  function drawOrganicConversions(list) {
+    var rows = $.grep($.isArray(list) ? list : [], function (r) {
+      return typeof r.formSubmissions === 'number' && isFinite(r.formSubmissions);
     });
-  }
-
-  function drawOrganicConversions() {
-    SI.charts.bar('#organic-conversions-chart', organicConversions(), {
+    var $chart = $('#organic-conversions-chart');
+    if (!rows.length) {
+      // No data (e.g. the API failed): clear the chart and stop it redrawing the old months
+      var observer = $chart.data('siBarObserver');
+      if (observer) observer.disconnect();
+      $chart.empty();
+      return;
+    }
+    SI.charts.bar($chart, $.map(rows, function (r, i) {
+      return { name: r.month, value: r.formSubmissions, color: SI.charts.MONTH_COLORS[i] };
+    }), {
       yTickLabel: function (v) { return v >= 1000 ? v / 1000 + 'K' : String(v); },
       valueLabel: whole,
       unit: 'form submits'
@@ -128,6 +131,7 @@
     renderTable('#top-form-pages-body', d.topPagesWithFormSubmission, function (r) { return SI.pagePath(r.pageName); });
     renderToolPerformance(d.toolPerformance);
     renderMiniForms(d.formSubmissionsOnMiniForm);
+    drawOrganicConversions(d.organicConversions);
     SI.renderTopPages(d.topPages);
   }
 
@@ -165,10 +169,6 @@
 
   var timer = null;
   $(function () {
-    // Draw when the view is first shown (charts can't measure hidden containers)
-    SI.onView('calculators-tools', drawOrganicConversions);
-    $(document).on('si:daterange', drawOrganicConversions);
-
     if (!$('#top-forms-body').length) return;
     SI.calculatorsTools.load();
     $(document).on('si:daterange', function () {

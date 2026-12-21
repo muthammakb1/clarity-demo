@@ -23,6 +23,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -57,6 +58,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     private static final List<String> TOOL_SUBMIT_METRICS = List.of("metrics/event303", "metrics/event15",
             "metrics/event352", "metrics/event342", "metrics/event63", "metrics/event376");
     private static final String TOOL_SEGMENT_ID = "s200000889_6b2802b32e7ca026e356bc59";
+    // Total conversions - Organic: both segments are applied together
+    private static final List<String> ORGANIC_SEGMENT_IDS = List.of(
+            "s200000889_5afecadd311b652145580ad7", "s200000889_669f772d7380410156434b99");
 
     // Form submissions on mini form: only these pages are reported, each under its form label
     private static final String[][] MINI_FORMS = {
@@ -584,9 +588,8 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         requireNonBlank(cfg.company_id(), "company_id");
         requireNonBlank(cfg.rsid(), "rsid");
 
-        final String dateRange = buildDateRange(
-                nullTo(cfg.default_start_date(), start),
-                nullTo(cfg.default_end_date(), end));
+        final String effectiveEnd = nullTo(cfg.default_end_date(), end);
+        final String dateRange = buildDateRange(nullTo(cfg.default_start_date(), start), effectiveEnd);
         final String token = getAccessToken();
 
         Map<String, String> errors = new ConcurrentHashMap<>();
@@ -599,6 +602,8 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
                 () -> fetchTopPages(dateRange, token, true), mapper.createArrayNode());
         CompletableFuture<ArrayNode> toolsF = runSection("toolPerformance", errors,
                 () -> fetchToolPerformance(dateRange, token), mapper.createArrayNode());
+        CompletableFuture<ArrayNode> organicF = runSection("organicConversions", errors,
+                () -> fetchOrganicConversions(effectiveEnd, token), mapper.createArrayNode());
         CompletableFuture<ArrayNode> miniFormsF = runSection("formSubmissionsOnMiniForm", errors,
                 () -> fetchMiniFormSubmissions(dateRange, token), mapper.createArrayNode());
 
@@ -607,6 +612,7 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         result.set("topPagesWithFormSubmission", pagesF.join());
         result.set("topPages", topPagesF.join());
         result.set("toolPerformance", toolsF.join());
+        result.set("organicConversions", organicF.join());
         result.set("formSubmissionsOnMiniForm", miniFormsF.join());
 
         ObjectNode errorNode = mapper.createObjectNode();
@@ -634,6 +640,59 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             ObjectNode item = mapper.createObjectNode();
             item.put(labelField, name);
             item.put("formSubmissions", Math.round(number(getIdx(asArray(row.path("data")), 0))));
+            out.add(item);
+        }
+        return out;
+    }
+
+    /**
+     * Total conversions - Organic: form submissions (metrics/event9) in ORGANIC_SEGMENT_IDS for the
+     * month of the "to" date and the two months before it, each a complete calendar month
+     * (e.g. to = 2026-12-21 -> Oct, Nov and Dec 2026, 2026-10-01 to 2026-12-31).
+     * Newest month first: [{ "month": "Dec 2026", "formSubmissions": 19735 }, ...];
+     * a month without data has 0.
+     */
+    private ArrayNode fetchOrganicConversions(String end, String token) throws Exception {
+        final YearMonth last;
+        try {
+            last = YearMonth.from(LocalDate.parse(end));
+        } catch (Exception e) {
+            throw new IllegalArgumentException("end must be yyyy-MM-dd");
+        }
+        final YearMonth first = last.minusMonths(2);
+
+        ObjectNode body = buildDimensionRequestBody(
+                buildDateRange(first.atDay(1).toString(), last.atEndOfMonth().toString()),
+                "variables/daterangemonth", 3, "metrics/event9");
+        ArrayNode globalFilters = (ArrayNode) body.get("globalFilters");
+        for (String segmentId : ORGANIC_SEGMENT_IDS) {
+            ObjectNode segment = obj("type", "segment");
+            segment.put("segmentId", segmentId);
+            globalFilters.add(segment);
+        }
+        JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
+
+        // Adobe orders rows by metric value, so each row is matched to its month by its label ("Oct 2026")
+        DateTimeFormatter monthLabel = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
+        Map<YearMonth, Double> byMonth = new HashMap<>();
+        ArrayNode rows = asArray(data.path("rows"));
+        if (rows != null) {
+            for (JsonNode row : rows) {
+                String rawMonth = text(row, "value");
+                if (rawMonth == null) continue;
+                try {
+                    byMonth.put(YearMonth.parse(rawMonth, monthLabel), number(getIdx(asArray(row.path("data")), 0)));
+                } catch (Exception e) {
+                    log.debug("Organic conversions: skipped row {}", rawMonth);
+                }
+            }
+        }
+
+        ArrayNode out = mapper.createArrayNode();
+        for (YearMonth month = last; !month.isBefore(first); month = month.minusMonths(1)) {
+            ObjectNode item = mapper.createObjectNode();
+            item.put("month", month.format(monthLabel));
+            item.put("formSubmissions", Math.round(byMonth.getOrDefault(month, 0d)));
             out.add(item);
         }
         return out;
