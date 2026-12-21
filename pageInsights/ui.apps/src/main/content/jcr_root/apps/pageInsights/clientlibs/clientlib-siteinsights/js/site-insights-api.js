@@ -1,6 +1,7 @@
 /**
  * Site Insights — loads /bin/analytics/traffic-insights for the selected date
- * range and fills the Executive Summary and Traffic Overview tiles.
+ * range and fills the Executive Summary and Traffic Overview tiles, plus the
+ * "Device by form submits" card on Forms & Calculators.
  * The API is called on the current origin, so the domain is never hardcoded.
  */
 (function ($) {
@@ -320,13 +321,16 @@
     renderDevices(m);
     renderLandingPages(topLandingPages);
     renderTopCities(topCitiesByUsers);
+
+    // "Device by form submits" on Forms & Calculators (drawn by calculators-tools.js)
+    if (SI.renderDeviceFormSubmits) SI.renderDeviceFormSubmits(m);
   }
 
-  // Cards on both tabs are covered by a shimmer from the date change until new data arrives.
+  // Cards on both tabs and the device card are covered by a shimmer from the date change until new data arrives.
   // The channel conversions and Top 10 Pages cards have their own: channel-campaign-geo.js
   // and calculators-tools.js load their data.
   function setLoading(loading) {
-    $('.si-view[data-view="executive-summary"], .si-view[data-view="traffic-overview"]')
+    $('.si-view[data-view="executive-summary"], .si-view[data-view="traffic-overview"], .device-form-submits')
       .find('.si-loading-skeleton').not('.channel-conversions .si-loading-skeleton, .top-pages .si-loading-skeleton')
       .prop('hidden', !loading);
   }

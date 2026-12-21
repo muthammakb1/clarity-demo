@@ -1012,7 +1012,8 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
                     "event301", "event330", "cm200000889_6ab11e4986149c7c23a0bf29",
                     "event308", "event309", "event315", "Search Users", "Total Login",
                     "Mobile Logins", "Non Mobile Logins",
-                    "Repeat Visitors", "New Visitors" };
+                    "Repeat Visitors", "New Visitors",
+                    "Mobile Form Submits", "Non Mobile Form Submits" };
             for (int i = 0; i < keys.length; i++) {
                 metrics.put(keys[i], number(getIdx(source, i)));
             }
@@ -1130,6 +1131,17 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         mNew.put("name", "New Visitors");
         metrics.add(mNew);
 
+        ObjectNode mMobileForms = obj("id", "metrics/event9");
+        mMobileForms.set("filters", arr("seg_mobile_phone_id"));
+        mMobileForms.put("name", "Mobile Form Submits (Mobile Phone)");
+        metrics.add(mMobileForms);
+
+        ObjectNode mNonMobileForms = obj("id", "metrics/event9");
+        mNonMobileForms.set("filters", arr("seg_nonmobile_id"));
+        mNonMobileForms.put("name", "Non-Mobile Form Submits (Not Mobile Phone)");
+        metrics.add(mNonMobileForms);
+
+        // Must stay the last metric: fetchSiteMetrics reads the app downloads from each row's last value
         metrics.add(obj("id", "metrics/event58"));
 
         ObjectNode metricContainer = mapper.createObjectNode();

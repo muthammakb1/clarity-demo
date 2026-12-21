@@ -3,9 +3,10 @@
  * date range and fills Top Performing Forms, Top 10 Pages with Form Submission,
  * Tool Performance and the "Form submissions on mini form" donut, plus the
  * Executive Summary's "Top 10 Pages" card, which comes from the same response (topPages).
- * The "Device by form submits" donut still uses static data until its API is
- * defined. "Total conversions - Organic" follows the date picker, but its monthly
- * values are also dummy data for now.
+ * The "Device by form submits" donut is drawn by SI.renderDeviceFormSubmits, which
+ * site-insights-api.js calls with the traffic-insights site metrics.
+ * "Total conversions - Organic" follows the date picker, but its monthly values are
+ * dummy data for now.
  */
 (function ($) {
   'use strict';
@@ -22,11 +23,8 @@
     { name: 'WBC', color: '#2DD4BF', stat: '#mini-form-wbc' }
   ];
 
-  // Dummy data; same device colours as "Traffic by Device" on Traffic Overview
-  var DEVICE_FORM_SUBMITS = [
-    { name: 'Mobile form submit', pct: 68, color: '#6C63FF' },
-    { name: 'Desktop form submit', pct: 32, color: '#1CB5B2' }
-  ];
+  // Same device colours as "Traffic by Device" on Traffic Overview
+  var DEVICE_COLORS = { mobile: '#6C63FF', desktop: '#1CB5B2' };
 
   // Dummy data: organic form submits per calendar month, Jan to Dec
   var ORGANIC_FORM_SUBMITS = [28640, 26915, 30280, 33750, 35120, 29860, 31402, 41209, 43195, 45870, 38540, 34310];
@@ -86,25 +84,44 @@
     });
   }
 
+  /**
+   * Donut of each item's share of the total, drawn once the view is shown.
+   * items: [{ name, value, color }]; an item with no value or 0 gets no slice (and no "0%" label).
+   */
+  function shareDonut(el, items) {
+    var total = 0;
+    $.each(items, function (_, it) { if (it.value > 0) total += it.value; });
+    var slices = $.map(items, function (it) {
+      return it.value > 0 ? { name: it.name, pct: it.value / total * 100, color: it.color } : null;
+    });
+    SI.onView('calculators-tools', function () {
+      if (!slices.length) { $(el).empty(); return; }
+      SI.charts.donut(el, slices, $.extend({}, DONUT_OPTIONS, { decimals: 0 }));
+    });
+  }
+
   function renderMiniForms(list) {
-    var counts = {}, total = 0;
+    var counts = {};
     $.each($.isArray(list) ? list : [], function (_, r) {
       if (typeof r.formSubmissions === 'number' && isFinite(r.formSubmissions)) counts[r.form] = r.formSubmissions;
     });
-    $.each(MINI_FORMS, function (_, f) {
-      $(f.stat).text(whole(counts[f.name]));
-      if (counts[f.name] > 0) total += counts[f.name];
-    });
-
-    // A form with no submissions gets no slice (and no "0%" label)
-    var slices = $.map(MINI_FORMS, function (f) {
-      return counts[f.name] > 0 ? { name: f.name, pct: counts[f.name] / total * 100, color: f.color } : null;
-    });
-    SI.onView('calculators-tools', function () {
-      if (!slices.length) { $('#mini-forms-donut').empty(); return; }
-      SI.charts.donut('#mini-forms-donut', slices, $.extend({}, DONUT_OPTIONS, { decimals: 0 }));
-    });
+    $.each(MINI_FORMS, function (_, f) { $(f.stat).text(whole(counts[f.name])); });
+    shareDonut('#mini-forms-donut', $.map(MINI_FORMS, function (f) {
+      return { name: f.name, value: counts[f.name], color: f.color };
+    }));
   }
+
+  /** m: siteAnalyticsMetrics of the traffic-insights API ({} when it failed) */
+  SI.renderDeviceFormSubmits = function (m) {
+    var mobile = (m || {})['Mobile Form Submits'];
+    var desktop = (m || {})['Non Mobile Form Submits'];
+    $('#device-forms-mobile').text(whole(mobile));
+    $('#device-forms-desktop').text(whole(desktop));
+    shareDonut('#device-forms-donut', [
+      { name: 'Mobile form submit', value: mobile, color: DEVICE_COLORS.mobile },
+      { name: 'Desktop form submit', value: desktop, color: DEVICE_COLORS.desktop }
+    ]);
+  };
 
   function render(d) {
     renderTable('#top-forms-body', d.topPerformingForms, function (r) { return r.formName; });
@@ -114,8 +131,10 @@
     SI.renderTopPages(d.topPages);
   }
 
+  // The device card has its own shimmer: site-insights-api.js loads its data
   function setLoading(loading) {
-    $('.si-view[data-view="calculators-tools"], .top-pages').find('.si-loading-skeleton').prop('hidden', !loading);
+    $('.si-view[data-view="calculators-tools"], .top-pages').find('.si-loading-skeleton')
+      .not('.device-form-submits .si-loading-skeleton').prop('hidden', !loading);
   }
 
   SI.calculatorsTools = {
@@ -147,10 +166,7 @@
   var timer = null;
   $(function () {
     // Draw when the view is first shown (charts can't measure hidden containers)
-    SI.onView('calculators-tools', function () {
-      SI.charts.donut('#device-forms-donut', DEVICE_FORM_SUBMITS, DONUT_OPTIONS);
-      drawOrganicConversions();
-    });
+    SI.onView('calculators-tools', drawOrganicConversions);
     $(document).on('si:daterange', drawOrganicConversions);
 
     if (!$('#top-forms-body').length) return;
