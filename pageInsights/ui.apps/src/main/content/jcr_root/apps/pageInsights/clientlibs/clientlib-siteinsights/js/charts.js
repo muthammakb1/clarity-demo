@@ -395,6 +395,8 @@
       var yMax = 0;
       $.each(data, function (_, d) { yMax = Math.max(yMax, d.value); });
       var yTicks = hasAxis ? niceTicks(yMax || 1, 6) : [];
+      // The axis ends at the first tick above the tallest bar (54,958 -> 60K, not 100K), so the bars fill the plot
+      while (yTicks.length > 2 && yTicks[yTicks.length - 2] >= (yMax || 1)) yTicks.pop();
       var yTop = hasAxis ? yTicks[yTicks.length - 1] : yMax || 1;
       var band = (x1 - x0) / data.length;
       var width = Math.min(o.barWidth || 40, band * 0.6);

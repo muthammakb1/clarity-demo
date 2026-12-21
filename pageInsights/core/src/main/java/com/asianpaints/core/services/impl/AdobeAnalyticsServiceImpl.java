@@ -670,7 +670,8 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             segment.put("segmentId", segmentId);
             globalFilters.add(segment);
         }
-        JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
+        // Retried on a temporary error: this report runs late in the burst of reports after a date change
+        JsonNode data = postJsonWithRetry(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
         // Adobe orders rows by metric value, so each row is matched to its month by its label ("Oct 2026")
         DateTimeFormatter monthLabel = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
@@ -1314,10 +1315,45 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             int code = resp.getStatusLine().getStatusCode();
             JsonNode json = mapper.readTree(resp.getEntity().getContent());
             if (code < 200 || code >= 300) {
-                String msg = text(json.at("/error"), "message");
-                throw new IOException("Reports API HTTP " + code + ": " + (msg != null ? msg : json.toString()));
+                String msg = json == null ? null : text(json.at("/error"), "message");
+                throw new ReportsApiException(code, "Reports API HTTP " + code + ": " + (msg != null ? msg : String.valueOf(json)));
             }
             return json;
+        }
+    }
+
+    /**
+     * postJson that tries again when Adobe fails for a moment: "too many requests" (429), a 5xx, a
+     * dropped connection or an unreadable reply. Up to 3 tries, waiting 2 s and then 4 s; a timeout
+     * is tried only once more. Other errors (e.g. 400 bad request) are thrown at once.
+     */
+    private JsonNode postJsonWithRetry(String url, JsonNode body, String bearer, String apiKey, String companyId)
+            throws Exception {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return postJson(url, body, bearer, apiKey, companyId);
+            } catch (IOException ex) {
+                boolean temporary = !(ex instanceof ReportsApiException) || ((ReportsApiException) ex).isTemporary();
+                int maxAttempts = ex instanceof java.net.SocketTimeoutException ? 2 : 3;
+                if (!temporary || attempt >= maxAttempts) throw ex;
+                log.warn("Reports API attempt {} failed, trying again: {}", attempt, ex.toString());
+                Thread.sleep(2000L * attempt);
+            }
+        }
+    }
+
+    /** Adobe answered with an error status. */
+    private static class ReportsApiException extends IOException {
+        private static final long serialVersionUID = 1L;
+        private final int status;
+
+        ReportsApiException(int status, String message) {
+            super(message);
+            this.status = status;
+        }
+
+        boolean isTemporary() {
+            return status == 429 || status >= 500;
         }
     }
 
