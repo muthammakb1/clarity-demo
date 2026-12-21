@@ -1,11 +1,11 @@
 /**
  * Forms & Calculators — loads /bin/analytics/calculators-tools for the selected
- * date range and fills Top Performing Forms, Top 10 Pages with Form Submission and
- * Tool Performance, plus the Executive Summary's "Top 10 Pages" card, which comes
- * from the same response (topPages).
- * The "Form submissions on mini form" and "Device by form submits" donuts still
- * use static data until their API is defined. "Total conversions - Organic" follows
- * the date picker, but its monthly values are also dummy data for now.
+ * date range and fills Top Performing Forms, Top 10 Pages with Form Submission,
+ * Tool Performance and the "Form submissions on mini form" donut, plus the
+ * Executive Summary's "Top 10 Pages" card, which comes from the same response (topPages).
+ * The "Device by form submits" donut still uses static data until its API is
+ * defined. "Total conversions - Organic" follows the date picker, but its monthly
+ * values are also dummy data for now.
  */
 (function ($) {
   'use strict';
@@ -14,9 +14,12 @@
   var API_PATH = '/bin/analytics/calculators-tools';
   var latestRequest = 0;
 
-  var MINI_FORM_TRAFFIC = [
-    { name: 'PBC', pct: 63, color: '#818CF8' },
-    { name: 'WBC', pct: 37, color: '#2DD4BF' }
+  var DONUT_OPTIONS = { size: 140, innerRadius: 40, outerRadius: 65, minLabel: 0 };
+
+  // Mini form labels as the API returns them in "form", with the colours of the legend
+  var MINI_FORMS = [
+    { name: 'PQC', color: '#818CF8', stat: '#mini-form-pqc' },
+    { name: 'WBC', color: '#2DD4BF', stat: '#mini-form-wbc' }
   ];
 
   // Dummy data; same device colours as "Traffic by Device" on Traffic Overview
@@ -83,10 +86,31 @@
     });
   }
 
+  function renderMiniForms(list) {
+    var counts = {}, total = 0;
+    $.each($.isArray(list) ? list : [], function (_, r) {
+      if (typeof r.formSubmissions === 'number' && isFinite(r.formSubmissions)) counts[r.form] = r.formSubmissions;
+    });
+    $.each(MINI_FORMS, function (_, f) {
+      $(f.stat).text(whole(counts[f.name]));
+      if (counts[f.name] > 0) total += counts[f.name];
+    });
+
+    // A form with no submissions gets no slice (and no "0%" label)
+    var slices = $.map(MINI_FORMS, function (f) {
+      return counts[f.name] > 0 ? { name: f.name, pct: counts[f.name] / total * 100, color: f.color } : null;
+    });
+    SI.onView('calculators-tools', function () {
+      if (!slices.length) { $('#mini-forms-donut').empty(); return; }
+      SI.charts.donut('#mini-forms-donut', slices, $.extend({}, DONUT_OPTIONS, { decimals: 0 }));
+    });
+  }
+
   function render(d) {
     renderTable('#top-forms-body', d.topPerformingForms, function (r) { return r.formName; });
     renderTable('#top-form-pages-body', d.topPagesWithFormSubmission, function (r) { return SI.pagePath(r.pageName); });
     renderToolPerformance(d.toolPerformance);
+    renderMiniForms(d.formSubmissionsOnMiniForm);
     SI.renderTopPages(d.topPages);
   }
 
@@ -124,9 +148,7 @@
   $(function () {
     // Draw when the view is first shown (charts can't measure hidden containers)
     SI.onView('calculators-tools', function () {
-      var donutOptions = { size: 140, innerRadius: 40, outerRadius: 65, minLabel: 0 };
-      SI.charts.donut('#mini-forms-donut', MINI_FORM_TRAFFIC, donutOptions);
-      SI.charts.donut('#device-forms-donut', DEVICE_FORM_SUBMITS, donutOptions);
+      SI.charts.donut('#device-forms-donut', DEVICE_FORM_SUBMITS, DONUT_OPTIONS);
       drawOrganicConversions();
     });
     $(document).on('si:daterange', drawOrganicConversions);

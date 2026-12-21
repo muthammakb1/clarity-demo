@@ -58,6 +58,15 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             "metrics/event352", "metrics/event342", "metrics/event63", "metrics/event376");
     private static final String TOOL_SEGMENT_ID = "s200000889_6b2802b32e7ca026e356bc59";
 
+    // Form submissions on mini form: only these pages are reported, each under its form label
+    private static final String[][] MINI_FORMS = {
+            {"PQC", "in::resources:tools:paint-quotation-tool"},
+            {"WBC", "in::resources:tools:waterproofing-budget-calculator"}};
+    private static final String MINI_FORM_SEGMENT_ID = "s200000889_6b280d0feca7fe230ad5b8a3";
+
+    // Top Cities by Users: visits from India only
+    private static final String INDIA_SEGMENT_ID = "s200000889_6b280e61c78a4968661bf492";
+
     private final ObjectMapper mapper = new ObjectMapper();
     private CloseableHttpClient http;
     private ExecutorService executor;
@@ -590,15 +599,15 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
                 () -> fetchTopPages(dateRange, token, true), mapper.createArrayNode());
         CompletableFuture<ArrayNode> toolsF = runSection("toolPerformance", errors,
                 () -> fetchToolPerformance(dateRange, token), mapper.createArrayNode());
+        CompletableFuture<ArrayNode> miniFormsF = runSection("formSubmissionsOnMiniForm", errors,
+                () -> fetchMiniFormSubmissions(dateRange, token), mapper.createArrayNode());
 
         ObjectNode result = mapper.createObjectNode();
         result.set("topPerformingForms", formsF.join());
         result.set("topPagesWithFormSubmission", pagesF.join());
         result.set("topPages", topPagesF.join());
         result.set("toolPerformance", toolsF.join());
-        // Placeholders until the Adobe report definitions for these sections are shared
-        result.set("conversionContributionByJourney", mapper.createArrayNode());
-        result.set("formSubmissionsOnMiniForm", mapper.createArrayNode());
+        result.set("formSubmissionsOnMiniForm", miniFormsF.join());
 
         ObjectNode errorNode = mapper.createObjectNode();
         errors.forEach(errorNode::put);
@@ -684,6 +693,39 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ((ArrayNode) body.get("globalFilters")).add(segment);
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
         return parseToolPerformance(data);
+    }
+
+    /**
+     * Form submissions (metrics/event9) of each page in MINI_FORMS, within the mini form segment,
+     * in MINI_FORMS order. A page with no submissions in the date range reports 0.
+     */
+    private ArrayNode fetchMiniFormSubmissions(String dateRange, String token) throws Exception {
+        // The segment also returns other pages, so fetch enough rows to always include the mini form pages
+        ObjectNode body = buildDimensionRequestBody(dateRange, "variables/evar54", 200, "metrics/event9");
+        ObjectNode segment = obj("type", "segment");
+        segment.put("segmentId", MINI_FORM_SEGMENT_ID);
+        ((ArrayNode) body.get("globalFilters")).add(segment);
+        JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
+
+        ArrayNode rows = asArray(data.path("rows"));
+        ArrayNode out = mapper.createArrayNode();
+        for (String[] form : MINI_FORMS) {
+            double submissions = 0;
+            if (rows != null) {
+                for (JsonNode row : rows) {
+                    if (form[1].equals(text(row, "value"))) {
+                        submissions = number(getIdx(asArray(row.path("data")), 0));
+                        break;
+                    }
+                }
+            }
+            ObjectNode item = mapper.createObjectNode();
+            item.put("form", form[0]);
+            item.put("page", form[1]);
+            item.put("formSubmissions", Math.round(submissions));
+            out.add(item);
+        }
+        return out;
     }
 
     /**
@@ -886,6 +928,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     // Top 10 cities by visits; one extra row is fetched so "Unspecified" can be dropped.
     private ArrayNode fetchTopCities(String dateRange, String token) throws Exception {
         ObjectNode body = buildDimensionRequestBody(dateRange, "variables/geocity", 11, "metrics/visits");
+        ObjectNode segment = obj("type", "segment");
+        segment.put("segmentId", INDIA_SEGMENT_ID);
+        ((ArrayNode) body.get("globalFilters")).add(segment);
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
         double total = number(getIdx(asArray(data.at("/summaryData/totals")), 0));
