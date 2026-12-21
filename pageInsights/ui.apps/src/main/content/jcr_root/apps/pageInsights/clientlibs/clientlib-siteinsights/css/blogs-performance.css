@@ -68,8 +68,12 @@
   font-weight: 500;
   white-space: nowrap;
 }
+/* A longer name ends in "…" (full name on hover), so the table fits its card */
 .blogs-page__cat-name-text {
+  display: block;
+  overflow: hidden;
   white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .blogs-page__bar-cell {
   display: flex;
@@ -166,6 +170,13 @@
 .blogs-page .data-table__td:first-child {
   width: 32px;
   min-width: 32px;
+}
+/* The category column gets the width the other columns leave; max-width: 0 keeps
+   a long name from widening it */
+.blogs-page .blogs-page__section--categories .data-table__th:first-child,
+.blogs-page .blogs-page__section--categories .data-table__td:first-child {
+  width: 100%;
+  max-width: 0;
 }
 @media (max-width: 1366px) {
   .blogs-page .data-table {

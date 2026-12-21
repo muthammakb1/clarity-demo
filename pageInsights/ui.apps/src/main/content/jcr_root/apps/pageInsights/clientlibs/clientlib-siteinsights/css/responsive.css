@@ -52,6 +52,7 @@
   }
   .blogs-page__cat-name-text {
     white-space: normal;
+    overflow-wrap: anywhere;
   }
   .blogs-page__bar-cell {
     flex-direction: column;
@@ -409,9 +410,6 @@
   .top-pages-table .data-table__th:first-child,
   .top-pages-table .data-table__td:first-child {
     min-width: 76px;
-  }
-  .blogs-page__cat-name-text {
-    overflow-wrap: anywhere;
   }
   .donut-chart-card__body,
   .top-cities-map__body {

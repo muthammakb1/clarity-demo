@@ -53,7 +53,7 @@
       var pct = isNum(r.percentOfTotal) ? r.percentOfTotal : 0;
       var width = max > 0 ? (pct / max) * BAR_MAX_PX : 0;
       $('<tr class="data-table__row"></tr>').append(
-        td().append($('<span class="blogs-page__cat-name-text"></span>').text(r.category)),
+        td().append($('<span class="blogs-page__cat-name-text"></span>').attr('title', r.category).text(r.category)),
         td().text(compact(r.visits)),
         td().append($('<span class="blogs-page__bar-cell"></span>').append(
           $('<span class="blogs-page__bar"></span>').css('width', width + 'px'),
