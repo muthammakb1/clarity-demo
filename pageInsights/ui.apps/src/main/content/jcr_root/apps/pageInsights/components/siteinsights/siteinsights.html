@@ -1,3 +1,40 @@
+<!--/* Same login + role check as Page Insights, for people who open this URL directly. Keycloak does not
+       run on this page, so it reads the cookie the site sets at login. Skipped while editing in AEM. */-->
+<script data-sly-test="${wcmmode.disabled}">
+  (function () {
+    var ALLOWED_ROLES = ['app-IT', 'app-brand', 'app-marketing'];   // same list as PageInsightsServlet
+    var RETURN_TRIED = 'si-login-return-tried';
+
+    /* Realm roles of the logged-in user; null when not logged in */
+    function getRoles() {
+      try {
+        var token = document.cookie.match(/(?:^|;\s*)keycloak_authToken=([^;]+)/)[1];
+        var claims = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        return (claims.realm_access && claims.realm_access.roles) || [];
+      } catch (e) { return null; }
+    }
+
+    var roles = getRoles();
+    var allowed = !!roles && ALLOWED_ROLES.some(function (role) { return roles.indexOf(role) !== -1; });
+
+    try {
+      if (allowed) {
+        sessionStorage.removeItem(RETURN_TRIED);
+      } else if (!roles && !sessionStorage.getItem(RETURN_TRIED)) {
+        /* The cookie is lost when the browser closes, but the login may still be active. The home page
+           restores it and then follows this path back. Tried once, so the two pages can never loop. */
+        sessionStorage.setItem(RETURN_TRIED, '1');
+        sessionStorage.setItem('redirectPostLoginPath', window.location.pathname);
+        sessionStorage.setItem('redirectPostLoginFlag', 'true');
+      }
+    } catch (e) { /* storage unavailable: redirect without the way back */ }
+
+    if (!allowed) {
+      document.documentElement.style.display = 'none';
+      window.location.replace('/');
+    }
+  })();
+</script>
 <sly data-sly-use.clientlib="/libs/granite/sightly/templates/clientlib.html">
     <sly data-sly-call="${clientlib.css @ categories='pageInsights.siteinsights'}"/>
 </sly>
