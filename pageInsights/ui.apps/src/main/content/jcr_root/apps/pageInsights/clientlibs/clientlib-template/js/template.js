@@ -222,7 +222,7 @@ function renderSidebar(rootEl, handlers = {}) {
 
                       <div class="metric-card-footer">
                         <span class="metric-card-caption">
-                          Marketing and Analytics data
+                          Overview of website performance
                         </span>
                       </div>
 
@@ -508,12 +508,12 @@ function renderSidebar(rootEl, handlers = {}) {
                     </svg>
                   </div>
 
-                  <div>
-                    <div class="detail-title">SEO Insights</div>
+                  <a href="/content/pageInsights/en/site-insights.html" target="_blank" rel="noopener" style="color:inherit; text-decoration:none">
+                    <div class="detail-title">Site Insights</div>
                     <div class="detail-subtitle">
-                      Clicks, Impressions, CTR, Position
+                      Overview of website performance
                     </div>
-                  </div>
+                  </a>
                 </div>
 
                 <div class="detail-header-right">
