@@ -48,5 +48,14 @@ public interface AdobeAnalyticsService {
      */
     ObjectNode fetchBlogsPerformanceMetrics(String start, String end) throws Exception;
 
+    /**
+     * YTD Performance (Executive Summary): visits, unique visitors, form submits and conversion rate
+     * from 1 January to the end of the month before the "end" date's month (the last complete month),
+     * the same period one year earlier, and the change between the two.
+     * @param end ISO date (yyyy-MM-dd): the calendar's "to" date, can be null (configurable fallback)
+     * @return JSON object with { "ytdPerformance": { ... } }
+     */
+    ObjectNode fetchYtdPerformanceMetrics(String end) throws Exception;
+
 }
 

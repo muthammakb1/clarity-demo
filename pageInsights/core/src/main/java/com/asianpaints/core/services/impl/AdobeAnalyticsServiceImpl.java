@@ -61,6 +61,9 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     // Total conversions - Organic: both segments are applied together
     private static final List<String> ORGANIC_SEGMENT_IDS = List.of(
             "s200000889_5afecadd311b652145580ad7", "s200000889_669f772d7380410156434b99");
+    // YTD Performance: both segments are applied together
+    private static final List<String> YTD_SEGMENT_IDS = List.of(
+            "s200000889_5afecadd311b652145580ad7", "s200000889_669f772d7380410156434b99");
 
     // Form submissions on mini form: only these pages are reported, each under its form label
     private static final String[][] MINI_FORMS = {
@@ -624,6 +627,144 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ObjectNode resp = mapper.createObjectNode();
         resp.set("calculatorsTools", result);
         return resp;
+    }
+
+    /**
+     * YTD Performance. The month before the "end" date's month is the last complete month (the
+     * current month may not have complete data), so with end = 2026-12-21:
+     * currentYear = 2026-01-01 to 2026-11-30 and lastYear = 2025-01-01 to 2025-11-30.
+     * Both periods are fetched at the same time. Response:
+     * { "ytdPerformance": { "currentYear": { startDate, endDate, visits, uniqueVisitors, formSubmits,
+     *   conversionRate }, "lastYear": { ... }, "change": { visits, uniqueVisitors, formSubmits,
+     *   conversionRate }, "errors": { ... } } }
+     * change is in percent (1 decimal) for the counts and in percentage points for conversionRate;
+     * a period that failed has null values (and null changes), with its message in errors.
+     */
+    @Override
+    public ObjectNode fetchYtdPerformanceMetrics(String end) throws Exception {
+        requireNonBlank(cfg.api_key(), "api_key");
+        requireNonBlank(cfg.client_id(), "client_id");
+        requireNonBlank(cfg.client_secret(), "client_secret");
+        requireNonBlank(cfg.company_id(), "company_id");
+        requireNonBlank(cfg.rsid(), "rsid");
+
+        final String effectiveEnd = nullTo(cfg.default_end_date(), end);
+        if (effectiveEnd == null || effectiveEnd.isBlank()) {
+            throw new IllegalArgumentException("end is required");
+        }
+        final LocalDate to;
+        try {
+            to = LocalDate.parse(effectiveEnd);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("end must be yyyy-MM-dd");
+        }
+        final YearMonth lastCompleteMonth = YearMonth.from(to).minusMonths(1);
+        final LocalDate currentStart = lastCompleteMonth.atDay(1).withDayOfYear(1);
+        final LocalDate currentEnd = lastCompleteMonth.atEndOfMonth();
+        final LocalDate lastStart = currentStart.minusYears(1);
+        final LocalDate lastEnd = lastCompleteMonth.minusYears(1).atEndOfMonth();
+        final String token = getAccessToken();
+
+        Map<String, String> errors = new ConcurrentHashMap<>();
+        CompletableFuture<ObjectNode> currentF = runSection("currentYear", errors,
+                () -> fetchYtdPeriod(currentStart, currentEnd, token), ytdPeriod(currentStart, currentEnd));
+        CompletableFuture<ObjectNode> lastF = runSection("lastYear", errors,
+                () -> fetchYtdPeriod(lastStart, lastEnd, token), ytdPeriod(lastStart, lastEnd));
+        ObjectNode current = currentF.join();
+        ObjectNode last = lastF.join();
+
+        ObjectNode change = mapper.createObjectNode();
+        for (String key : new String[] { "visits", "uniqueVisitors", "formSubmits" }) {
+            change.put(key, percentChange(current.get(key), last.get(key)));
+        }
+        change.put("conversionRate", pointsChange(current.get("conversionRate"), last.get("conversionRate")));
+
+        ObjectNode result = mapper.createObjectNode();
+        result.set("currentYear", current);
+        result.set("lastYear", last);
+        result.set("change", change);
+        ObjectNode errorNode = mapper.createObjectNode();
+        errors.forEach(errorNode::put);
+        result.set("errors", errorNode);
+
+        ObjectNode resp = mapper.createObjectNode();
+        resp.set("ytdPerformance", result);
+        return resp;
+    }
+
+    /** A YTD period with its dates and no values yet (what a failed period returns). */
+    private ObjectNode ytdPeriod(LocalDate start, LocalDate end) {
+        ObjectNode period = mapper.createObjectNode();
+        period.put("startDate", start.toString());
+        period.put("endDate", end.toString());
+        for (String key : new String[] { "visits", "uniqueVisitors", "formSubmits", "conversionRate" }) {
+            period.putNull(key);
+        }
+        return period;
+    }
+
+    /**
+     * Totals for one YTD period: metrics/event9 (form submits), metrics/visits and metrics/visitors
+     * (unique visitors) within YTD_SEGMENT_IDS; conversionRate = form submits / visits * 100.
+     */
+    private ObjectNode fetchYtdPeriod(LocalDate start, LocalDate end, String token) throws Exception {
+        ObjectNode body = mapper.createObjectNode();
+        body.put("rsid", cfg.rsid());
+
+        ArrayNode globalFilters = mapper.createArrayNode();
+        ObjectNode date = obj("type", "dateRange");
+        date.put("dateRange", buildDateRange(start.toString(), end.toString()));
+        globalFilters.add(date);
+        for (String segmentId : YTD_SEGMENT_IDS) {
+            ObjectNode segment = obj("type", "segment");
+            segment.put("segmentId", segmentId);
+            globalFilters.add(segment);
+        }
+        body.set("globalFilters", globalFilters);
+
+        ArrayNode metrics = mapper.createArrayNode();
+        metrics.add(obj("id", "metrics/event9"));
+        metrics.add(obj("id", "metrics/visits"));
+        metrics.add(obj("id", "metrics/visitors"));
+        ObjectNode metricContainer = mapper.createObjectNode();
+        metricContainer.set("metrics", metrics);
+        body.set("metricContainer", metricContainer);
+
+        // Retried on a temporary error: these reports run in the burst of reports after a date change
+        JsonNode data = postJsonWithRetry(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
+
+        ArrayNode filtered = asArray(data.at("/summaryData/filteredTotals"));
+        ArrayNode totals = asArray(data.at("/summaryData/totals"));
+        ArrayNode source = (filtered != null && filtered.size() > 0) ? filtered : totals;
+        if (source == null || source.size() < 3) {
+            throw new IOException("Reports API returned no totals: " + data.path("summaryData"));
+        }
+        double formSubmits = number(source.get(0));
+        double visits = number(source.get(1));
+        double visitors = number(source.get(2));
+
+        ObjectNode period = ytdPeriod(start, end);
+        period.put("visits", Math.round(visits));
+        period.put("uniqueVisitors", Math.round(visitors));
+        period.put("formSubmits", Math.round(formSubmits));
+        period.put("conversionRate", round2(visits > 0 ? (formSubmits / visits) * 100 : 0));
+        return period;
+    }
+
+    /** Change from last to current in percent, 1 decimal; null without both values or when last is 0. */
+    private static Double percentChange(JsonNode current, JsonNode last) {
+        if (current == null || last == null || !current.isNumber() || !last.isNumber() || last.asDouble() == 0) {
+            return null;
+        }
+        return Math.round((current.asDouble() - last.asDouble()) / last.asDouble() * 1000d) / 10d;
+    }
+
+    /** Change from last to current in percentage points (of the rounded rates, as the card shows them). */
+    private static Double pointsChange(JsonNode current, JsonNode last) {
+        if (current == null || last == null || !current.isNumber() || !last.isNumber()) {
+            return null;
+        }
+        return round2(current.asDouble() - last.asDouble());
     }
 
     // Top 10 rows of metrics/event9 (form submissions) for the given dimension, skipping "Unspecified".
