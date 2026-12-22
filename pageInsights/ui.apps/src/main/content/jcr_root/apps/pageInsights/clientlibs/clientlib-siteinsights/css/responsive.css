@@ -130,7 +130,7 @@
     width: 40px;
     height: 40px;
     flex-shrink: 0;
-    border: 1px solid #E9EDF3;
+    border: 1px solid var(--si-line-strong);
     border-radius: 8px;
     background-color: #FFFFFF;
     color: #000f48;

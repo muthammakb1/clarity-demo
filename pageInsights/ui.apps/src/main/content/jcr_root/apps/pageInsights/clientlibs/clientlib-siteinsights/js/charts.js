@@ -260,7 +260,7 @@
       var grid = svgEl('g', { 'class': 'si-chart__grid' });
       $.each(yTicks, function (_, v) {
         grid.appendChild(svgEl('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v),
-          stroke: '#E9EDF3', 'stroke-dasharray': '3 3' }));
+          stroke: '#DAE0E8', 'stroke-dasharray': '3 3' }));   // --si-line in main.css
       });
       svg.appendChild(grid);
 
@@ -279,7 +279,7 @@
       });
 
       // cursor line (under the series)
-      var cursor = svgEl('line', { y1: y0, y2: y1, stroke: '#E9EDF3', 'stroke-width': 1, visibility: 'hidden' });
+      var cursor = svgEl('line', { y1: y0, y2: y1, stroke: '#CBD5E1', 'stroke-width': 1, visibility: 'hidden' });
       svg.appendChild(cursor);
 
       // series
@@ -409,12 +409,12 @@
 
       $.each(yTicks, function (_, v) {
         svg.appendChild(svgEl('line', { x1: x0, x2: x1, y1: sy(v), y2: sy(v),
-          stroke: '#E9EDF3', 'stroke-dasharray': '3 3' }));
+          stroke: '#DAE0E8', 'stroke-dasharray': '3 3' }));   // --si-line in main.css
         var t = svgEl('text', { x: x0 - 8, y: sy(v), dy: '0.355em', 'text-anchor': 'end', 'font-size': 9, fill: '#7B8794' });
         t.textContent = o.yTickLabel(v);
         svg.appendChild(t);
       });
-      if (!hasAxis) svg.appendChild(svgEl('line', { x1: x0, x2: x1, y1: y1, y2: y1, stroke: '#D7DDE8' }));
+      if (!hasAxis) svg.appendChild(svgEl('line', { x1: x0, x2: x1, y1: y1, y2: y1, stroke: '#CBD5E1' }));
 
       var gLabels = svgEl('g');
       var bars = $.map(data, function (d, i) {

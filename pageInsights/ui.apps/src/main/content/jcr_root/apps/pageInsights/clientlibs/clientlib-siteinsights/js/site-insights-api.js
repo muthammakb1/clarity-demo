@@ -275,7 +275,8 @@
       var svg = svgEl('svg', { viewBox: map.viewBox, 'aria-label': 'India map with city markers',
         'class': 'top-cities-map__svg' });
       $.each(map.locations, function (_, loc) {
-        var path = svgEl('path', { d: loc.path, fill: '#E8EEF8', stroke: '#FFFFFF', 'stroke-width': 1.5 });
+        // Fill dark enough to survive TVs/projectors that clip near-white to white (see --si-line in main.css)
+        var path = svgEl('path', { d: loc.path, fill: '#C9D4E7', stroke: '#FFFFFF', 'stroke-width': 1.5 });
         var title = svgEl('title');
         title.textContent = loc.name;
         path.appendChild(title);
@@ -287,7 +288,7 @@
         var color = CITY_PALETTE[i % CITY_PALETTE.length];
         var p = projectCity(coords.lon, coords.lat);
         var g = svgEl('g');
-        g.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 10, fill: color, opacity: 0.2 }));
+        g.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 10, fill: color, opacity: 0.35 }));
         g.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: 5, fill: color }));
         var text = svgEl('text', { x: p.x + 8, y: p.y + 4, 'class': 'top-cities-map__label' });
         text.textContent = c.city;

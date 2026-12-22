@@ -33,6 +33,16 @@
   --bg-sidebar: #000f45;
   --bg-hover: #F2F5FF;
   --bg-selected: #EEF2FF;
+  /* Lines, shadows and loading placeholders. TVs and projectors often clip
+     near-white tones to pure white (anything above ~#EBEBEB), which made the
+     old #E9EDF3 borders, 8% shadows, skeletons and map fill vanish on a big
+     screen. Keep these at or below these values so they survive. */
+  --si-line-strong: #CBD5E1;   /* card, popover, input and button outlines */
+  --si-line: #DAE0E8;          /* row dividers, section rules, bar tracks */
+  --si-skeleton-bar: #CBD5E1;  /* loading placeholder bars and pills */
+  --si-skeleton-fill: #DAE0E8; /* loading placeholder blocks */
+  --si-shadow-card: 0 1px 3px rgba(16, 24, 40, 0.10), 0 4px 12px rgba(16, 24, 40, 0.12);
+  --si-shadow-raised: 0 12px 24px rgba(16, 24, 40, 0.18);
   --sidebar-width: 240px;
   --header-height: 80px;
   --font-family: Inter, sans-serif;
@@ -329,8 +339,8 @@ pre {
   height: 28px;
   border-radius: 9999px;
   background-color: #FFFFFF;
-  border: 1.5px solid #E9EDF3;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  border: 1.5px solid var(--si-line-strong);
+  box-shadow: var(--si-shadow-card);
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -343,7 +353,7 @@ pre {
 .sidebar__notch:hover {
   background-color: #F2F5FF;
   color: #3524c7;
-  box-shadow: 0 12px 24px rgba(16, 24, 40, 0.12);
+  box-shadow: var(--si-shadow-raised);
 }
 
 .header {
@@ -432,7 +442,7 @@ pre {
   gap: 8px;
   padding: 5px 12px;
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 8px;
   font-size: 12px;
   font-weight: 500;
@@ -466,9 +476,9 @@ pre {
   right: 0;
   z-index: 200;
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 12px 24px rgba(16, 24, 40, 0.12);
+  box-shadow: var(--si-shadow-raised);
   padding: 12px;
   min-width: 220px;
 }
@@ -478,7 +488,7 @@ pre {
   gap: 2px;
   margin-bottom: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid #E9EDF3;
+  border-bottom: 1px solid var(--si-line);
 }
 .drp__preset-btn {
   width: 100%;
@@ -525,7 +535,7 @@ pre {
   width: 100%;
   padding: 6px 8px;
   background-color: #F8FAFC;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 8px;
   font-size: 13px;
   color: #111827;
@@ -556,9 +566,9 @@ pre {
 
 .kpi-card {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 8px 12px 0;
   display: flex;
   flex-direction: column;
@@ -606,7 +616,7 @@ pre {
   height: clamp(14px, 1.6vw, 20px);
   margin-top: 4px;
   border-radius: 8px;
-  background-color: #E9EDF3;
+  background-color: var(--si-skeleton-bar);
 }
 .kpi-card__value-shimmer::after {
   content: "";
@@ -645,7 +655,7 @@ pre {
   flex: 1;
   min-height: 0;
   background-color: #FAFBFC;
-  border-bottom: 1px solid #E9EDF3;
+  border-bottom: 1px solid var(--si-line);
 }
 .si-loading-skeleton__row:last-child {
   border-bottom: none;
@@ -659,7 +669,7 @@ pre {
   height: 10px;
   transform: translateY(-50%);
   border-radius: 6px;
-  background-color: #E9EDF3;
+  background-color: var(--si-skeleton-bar);
 }
 .si-loading-skeleton__row::after,
 .si-loading-skeleton--block::after {
@@ -673,7 +683,7 @@ pre {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background-color: #FAFBFC;
+  background-color: var(--si-skeleton-fill);
 }
 
 .kpi-card__spark {
@@ -690,7 +700,7 @@ pre {
 .data-table-wrap {
   overflow-x: auto;
   border-radius: 8px;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
 }
 
 .data-table {
@@ -719,12 +729,12 @@ pre {
   font-size: 11px;
   color: #5B6677;
   white-space: nowrap;
-  border-bottom: 1px solid #E9EDF3;
+  border-bottom: 1px solid var(--si-line-strong);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 .data-table__row {
-  border-bottom: 1px solid #E9EDF3;
+  border-bottom: 1px solid var(--si-line);
   transition: background-color 120ms ease;
 }
 .data-table__row:last-child {
@@ -741,9 +751,9 @@ pre {
 
 .top-pages-table {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 12px;
 }
 .top-pages-table__header {

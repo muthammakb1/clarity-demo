@@ -241,9 +241,9 @@
 
 .login-data-card {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 8px;
 }
 .login-data-card__title-row {
@@ -415,9 +415,9 @@
 
 .user-intent-card {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -544,7 +544,7 @@
   align-items: center;
   gap: 8px;
   background-color: #FAFBFC;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line);
   border-radius: 8px;
   padding: 4px 12px;
 }

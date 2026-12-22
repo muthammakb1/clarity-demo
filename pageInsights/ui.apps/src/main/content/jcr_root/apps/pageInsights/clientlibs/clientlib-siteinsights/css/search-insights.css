@@ -14,9 +14,9 @@
 
 .searches-trend {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 12px;
 }
 .searches-trend__header {
@@ -102,10 +102,10 @@
 }
 .searches-trend__tooltip {
   background: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 8px;
   padding: 8px 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
 }
 .searches-trend__tooltip-month {
   font-size: 11px;

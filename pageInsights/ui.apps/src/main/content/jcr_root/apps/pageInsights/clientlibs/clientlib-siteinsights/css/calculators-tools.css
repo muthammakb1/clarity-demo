@@ -57,9 +57,9 @@
 
 .conv-journey {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -118,7 +118,7 @@
 .conv-journey__bar-track {
   height: 6px;
   border-radius: 9999px;
-  background-color: #E9EDF3;
+  background-color: var(--si-line);
   overflow: hidden;
 }
 .conv-journey__bar {
@@ -149,7 +149,7 @@
   justify-content: flex-start;
   gap: 12px;
   padding-top: 8px;
-  border-top: 1px solid #E9EDF3;
+  border-top: 1px solid var(--si-line);
 }
 .conv-journey__footer-label {
   font-size: 13px;
@@ -169,9 +169,9 @@
 .mini-forms-traffic {
   position: relative;
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -256,7 +256,7 @@
 .mini-forms-traffic__stat-divider {
   width: 1px;
   height: 28px;
-  background: #E9EDF3;
+  background: var(--si-line);
   margin: 0 12px;
   flex-shrink: 0;
 }

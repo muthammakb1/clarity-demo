@@ -16,9 +16,9 @@
 
 .donut-chart-card {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 12px;
 }
 .donut-chart-card__title-row {
@@ -121,9 +121,9 @@
 
 .top-cities-map {
   background-color: #FFFFFF;
-  border: 1px solid #E9EDF3;
+  border: 1px solid var(--si-line-strong);
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+  box-shadow: var(--si-shadow-card);
   padding: 12px;
 }
 .top-cities-map__header {
