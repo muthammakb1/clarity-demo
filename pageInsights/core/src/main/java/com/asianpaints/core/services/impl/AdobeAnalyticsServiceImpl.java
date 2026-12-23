@@ -713,7 +713,10 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
 
         ArrayNode globalFilters = mapper.createArrayNode();
         ObjectNode date = obj("type", "dateRange");
-        date.put("dateRange", buildDateRange(start.toString(), end.toString()));
+        // Whole days, ending at midnight after "end" (Adobe's own format). The usual ...T23:59:59.999 end
+        // makes Adobe count the range in minutes, and with both segments 11 months of that is more than one
+        // report may use: HTTP 422 oberon_resp_err_unhashes_exceeded ("max network bytes per report exceeded").
+        date.put("dateRange", start + "T00:00:00.000/" + end.plusDays(1) + "T00:00:00.000");
         globalFilters.add(date);
         for (String segmentId : YTD_SEGMENT_IDS) {
             ObjectNode segment = obj("type", "segment");
@@ -1462,6 +1465,12 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
             JsonNode json = mapper.readTree(resp.getEntity().getContent());
             if (code < 200 || code >= 300) {
                 String msg = json == null ? null : text(json.at("/error"), "message");
+                if (msg == null && json != null && json.hasNonNull("errorCode")) {
+                    // Report errors: errorDetails holds Adobe's internal request (company, login, part of the
+                    // access token). It goes to the log only, never into the message the browser receives.
+                    log.warn("Reports API HTTP {}: {}", code, json);
+                    msg = text(json, "errorCode") + ": " + json.path("errorDescription").asText("");
+                }
                 throw new ReportsApiException(code, "Reports API HTTP " + code + ": " + (msg != null ? msg : String.valueOf(json)));
             }
             return json;
