@@ -1,7 +1,11 @@
 <!--/* Same login + role check as Page Insights, for people who open this URL directly. Keycloak does not
-       run on this page, so it reads the cookie the site sets at login. Skipped while editing in AEM. */-->
+       run on this page, so it reads the cookie the site sets at login. Skipped while editing in AEM, and on
+       localhost, where there is no Keycloak login. Checked in the browser, not on the server, so a cached copy
+       of the page can never carry the localhost exemption to the real site. */-->
 <script data-sly-test="${wcmmode.disabled}">
   (function () {
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(window.location.hostname)) return;
+
     var ALLOWED_ROLES = ['app-IT', 'app-brand', 'app-marketing'];   // same list as PageInsightsServlet
     var RETURN_TRIED = 'si-login-return-tried';
 
