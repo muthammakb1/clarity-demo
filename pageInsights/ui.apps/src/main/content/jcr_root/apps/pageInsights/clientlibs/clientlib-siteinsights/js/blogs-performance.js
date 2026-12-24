@@ -33,10 +33,10 @@
     return String(t || '').replace(/^in::\s*/, '');
   }
 
-  /** Live blog page from the page name: "blog:wooden-ceiling-for-home" ->
-   *  "https://www.asianpaints.com/blogs/wooden-ceiling-for-home.html". No "blog:" name, no link. */
+  /** Live blog page from the page name: "blogs:wooden-ceiling-for-home" (or "blog:…") ->
+   *  "https://www.asianpaints.com/blogs/wooden-ceiling-for-home.html". No "blogs:" name, no link. */
   function blogUrl(page) {
-    var m = /(?:^|:)blog:\s*(.+)$/i.exec(page);
+    var m = /(?:^|:)\s*blogs?\s*:\s*(.+)$/i.exec(page);
     var slug = m ? $.trim(m[1]).replace(/\.html$/i, '').replace(/^\/+|\/+$/g, '') : '';
     return slug ? 'https://www.asianpaints.com/blogs/' + encodeURI(slug) + '.html' : '';
   }
