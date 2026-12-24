@@ -56,13 +56,22 @@
     return typeof v === 'number' && isFinite(v) ? Math.round(v).toLocaleString('en-US') : '';
   }
 
-  function renderTable(bodySel, list, labelFn) {
+  /** hrefFn (optional): the page each name opens in a new tab */
+  function renderTable(bodySel, list, labelFn, hrefFn) {
     var rows = $.isArray(list) ? list : [];
     var $body = $(bodySel).empty();
     $.each(rows, function (_, r) {
       var label = labelFn(r);
+      var href = hrefFn ? hrefFn(r) : '';
+      var $name = $('<td class="data-table__td"></td>');
+      if (href) {
+        $name.attr('title', label + ' (opens ' + href + ' in a new tab)').append(
+          $('<a class="data-table__link" target="_blank" rel="noopener noreferrer"></a>').attr('href', href).text(label));
+      } else {
+        $name.attr('title', label).text(label);
+      }
       $('<tr class="data-table__row"></tr>').append(
-        $('<td class="data-table__td"></td>').attr('title', label).text(label),
+        $name,
         $('<td class="data-table__td"></td>').text(whole(r.formSubmissions))
       ).appendTo($body);
     });
@@ -129,7 +138,9 @@
 
   function render(d) {
     renderTable('#top-forms-body', d.topPerformingForms, function (r) { return r.formName; });
-    renderTable('#top-form-pages-body', d.topPagesWithFormSubmission, function (r) { return SI.pagePath(r.pageName); });
+    renderTable('#top-form-pages-body', d.topPagesWithFormSubmission,
+      function (r) { return SI.pagePath(r.pageName); },
+      function (r) { return SI.prodPageUrl(SI.pagePath(r.pageName)); });
     renderToolPerformance(d.toolPerformance);
     renderMiniForms(d.formSubmissionsOnMiniForm);
     drawOrganicConversions(d.organicConversions);
