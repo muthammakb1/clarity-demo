@@ -36,7 +36,7 @@
   // Rows of the card, in order; key: field of currentYear, lastYear and change in the API
   var YTD_ROWS = [
     { name: 'Visits',          key: 'visits' },
-    { name: 'Unique Visitors', key: 'uniqueVisitors' },
+    { name: 'Monthly Unique Visitors', key: 'monthlyUniqueVisitors' },   // each month's unique visitors, added up
     { name: 'Form Submits',    key: 'formSubmits' },
     { name: 'Conversion Rate', key: 'conversionRate', isRate: true }
   ];
@@ -123,7 +123,7 @@
       var format = function (v) { return isNum(v) ? (row.isRate ? percent(v) : whole(v)) : '\u2013'; };
       var $delta = $('<span class="ytd-performance__delta"></span>');
       if (isNum(diff)) {
-        var text = row.isRate ? Math.abs(diff).toFixed(2) + ' pts' : Math.abs(diff).toFixed(1) + '%';
+        var text = Math.abs(diff).toFixed(1) + '%';   // change in percent, for the conversion rate too
         $delta.toggleClass('ytd-performance__delta--down', diff < 0)
           .attr('aria-label', (diff < 0 ? 'Down ' : 'Up ') + text + ' on last year')
           .text((diff < 0 ? '\u25BC ' : '\u25B2 ') + text);
