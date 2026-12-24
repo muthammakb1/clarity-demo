@@ -212,13 +212,14 @@
   width: 3.5em;
   height: 13px;
   border-radius: 6px;
-  background-color: var(--si-skeleton-bar);
+  background: var(--si-skeleton-bar);
+  box-shadow: var(--si-skeleton-glow);
   color: transparent;
 }
 .ai-traffic-card__metric-value.is-loading::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
-  animation: kpi-value-shimmer-sweep 1.4s ease-in-out infinite;
+  background: var(--si-skeleton-glint);
+  animation: kpi-value-shimmer-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
