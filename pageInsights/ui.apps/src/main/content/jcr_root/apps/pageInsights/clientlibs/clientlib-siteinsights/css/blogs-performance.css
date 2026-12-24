@@ -3,14 +3,26 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
-  align-items: start;
+  /* Top 10 Blogs and Top 10 Blog Categories side by side are the same height */
+  align-items: stretch;
 }
 .blogs-page__section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   background-color: #FFFFFF;
   border: 1px solid var(--si-line-strong);
   border-radius: 12px;
   box-shadow: var(--si-shadow-card);
   padding: 12px;
+}
+/* The table frame fills the card, and the shorter table spreads its rows, so both
+   tables end on the same line. Only with rows: an empty table keeps its header size. */
+.blogs-page__table-wrap {
+  flex: 1 1 auto;
+}
+.blogs-page .data-table:has(.data-table__row) {
+  height: 100%;
 }
 .blogs-page__header {
   display: flex;

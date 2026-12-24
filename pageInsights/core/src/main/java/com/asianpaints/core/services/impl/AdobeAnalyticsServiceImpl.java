@@ -1134,10 +1134,20 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ObjectNode body = buildBlogDimensionRequestBody(dateRange, "variables/evar34", 11);
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
-        double totalVisits = number(getIdx(asArray(data.at("/summaryData/totals")), 0));
         ArrayNode out = mapper.createArrayNode();
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
+
+        // "% of total" is each category's share of the blog visits that have a category.
+        // Most blog visits have none (the "Unspecified" row); counting those would put
+        // every category near 0%.
+        double totalVisits = number(getIdx(asArray(data.at("/summaryData/totals")), 0));
+        for (JsonNode row : rows) {
+            if ("unspecified".equalsIgnoreCase(text(row, "value"))) {
+                totalVisits -= number(getIdx(asArray(row.path("data")), 0));
+            }
+        }
+
         for (JsonNode row : rows) {
             if (out.size() >= 10) break;
             String category = text(row, "value");
@@ -1278,10 +1288,18 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         ((ArrayNode) body.get("globalFilters")).add(segment);
         JsonNode data = postJson(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
 
-        double total = number(getIdx(asArray(data.at("/summaryData/totals")), 0));
         ArrayNode out = mapper.createArrayNode();
         ArrayNode rows = asArray(data.path("rows"));
         if (rows == null) return out;
+
+        // "Unspecified" (visits without a known city) is not shown, so it is not in the total either
+        double total = number(getIdx(asArray(data.at("/summaryData/totals")), 0));
+        for (JsonNode row : rows) {
+            if ("unspecified".equalsIgnoreCase(text(row, "value"))) {
+                total -= number(getIdx(asArray(row.path("data")), 0));
+            }
+        }
+
         for (JsonNode row : rows) {
             if (out.size() >= 10) break;
             String raw = text(row, "value");

@@ -114,6 +114,15 @@
     return p.charAt(0) === '/' ? p : '/' + p;
   };
 
+  /** Path from SI.pagePath as the live page: "/colour-catalogue" -> "https://www.asianpaints.com/colour-catalogue.html".
+   *  The home page "/" stays "https://www.asianpaints.com/" ("/.html" does not exist). */
+  SI.prodPageUrl = function (path) {
+    var p = String(path || '/').replace(/\/+/g, '/').replace(/\/$/, '');
+    if (!p) return 'https://www.asianpaints.com/';
+    if (!/\.html$/i.test(p)) p += '.html';
+    return 'https://www.asianpaints.com' + encodeURI(p);
+  };
+
   /* ─── Sidebar ──────────────────────────────────────────────────────────── */
 
   function initSidebar() {

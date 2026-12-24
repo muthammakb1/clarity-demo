@@ -221,13 +221,18 @@
 
   /* ─── Ranked bars (Top 10 Pages, channel conversions) ──────────────────── */
 
-  /** rows: [{ name, value, labels: [text, …] }], already in display order */
+  /** rows: [{ name, value, labels: [text, …], href? }], already in display order.
+   *  With href, the name opens that page in a new tab. */
   function renderRankList(el, rows) {
     var max = Math.max.apply(null, $.map(rows, function (r) { return r.value; }));
     var $list = $(el).empty();
     $.each(rows, function (_, r) {
+      var $name = r.href
+        ? $('<a class="rank-list__name" target="_blank" rel="noopener noreferrer"></a>')
+            .attr({ href: r.href, title: r.name + ' (opens ' + r.href + ' in a new tab)' })
+        : $('<span class="rank-list__name"></span>').attr('title', r.name);
       $('<li class="rank-list__row"></li>').append(
-        $('<span class="rank-list__name"></span>').attr('title', r.name).text(r.name),
+        $name.text(r.name),
         $('<div></div>').append($('<div class="rank-list__bar"></div>').css('width', (max > 0 ? r.value / max * 100 : 0) + '%')),
         $.map(r.labels, function (label) { return $('<span class="rank-list__value"></span>').text(label)[0]; })
       ).appendTo($list);
@@ -238,8 +243,10 @@
   SI.renderTopPages = function (pages) {
     var rows = $.grep($.isArray(pages) ? pages : [], function (p) { return isNum(p.visits); });
     renderRankList('#top-pages-list', $.map(rows, function (p) {
+      var path = SI.pagePath(p.pageName);
       return {
-        name: SI.pagePath(p.pageName),
+        name: path,
+        href: SI.prodPageUrl(path),
         value: p.visits,
         labels: [whole(p.visits), isNum(p.conversionRate) ? percent(p.conversionRate) : '\u2013']
       };

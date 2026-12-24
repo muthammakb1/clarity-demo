@@ -192,6 +192,21 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+/* Page names in Top 10 Pages open the live page */
+a.rank-list__name {
+  color: inherit;
+  text-decoration: none;
+  border-radius: 2px;
+}
+a.rank-list__name:hover {
+  color: #4F46E5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+a.rank-list__name:focus-visible {
+  outline: 2px solid #4F46E5;
+  outline-offset: 1px;
+}
 .rank-list__value {
   font-weight: 600;
 }

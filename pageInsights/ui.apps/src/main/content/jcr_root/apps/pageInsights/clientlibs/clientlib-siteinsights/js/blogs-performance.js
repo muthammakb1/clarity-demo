@@ -23,6 +23,12 @@
     return isNum(v) ? v.toFixed(2) + '%' : '';
   }
 
+  /** Share of category visits: one decimal, and "<0.1%" rather than "0.0%" when it is above zero */
+  function share(v) {
+    if (!isNum(v)) return '';
+    return v > 0 && v < 0.05 ? '<0.1%' : v.toFixed(1) + '%';
+  }
+
   function cleanTitle(t) {
     return String(t || '').replace(/^in::\s*/, '');
   }
@@ -57,7 +63,7 @@
         td().text(compact(r.visits)),
         td().append($('<span class="blogs-page__bar-cell"></span>').append(
           $('<span class="blogs-page__bar"></span>').css('width', width + 'px'),
-          $('<span class="blogs-page__bar-label"></span>').text(isNum(r.percentOfTotal) ? r.percentOfTotal.toFixed(1) + '%' : '')
+          $('<span class="blogs-page__bar-label"></span>').text(share(r.percentOfTotal))
         )),
         td().text(percent(r.conversion))
       ).appendTo($body);
