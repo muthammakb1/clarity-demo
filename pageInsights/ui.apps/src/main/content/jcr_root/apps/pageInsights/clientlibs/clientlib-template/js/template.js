@@ -195,6 +195,7 @@ function renderSidebar(rootEl, handlers = {}) {
 
                   <!-- Site Insights card -->
                   <div class="metric-card metric-card--site-insights" data-href="/content/pageInsights/en/site-insights.html">
+                    <span class="metric-card-badge"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg>New</span>
                     <div class="metric-header">
                       <div class="metric-card-main">
 

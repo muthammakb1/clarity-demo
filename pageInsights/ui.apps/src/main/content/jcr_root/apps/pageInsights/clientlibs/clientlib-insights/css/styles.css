@@ -229,6 +229,73 @@ body {
   margin-bottom: 16px;
 }
 
+/* "New" badge on the Site Insights tile: sits on the tile's top edge, with a glint passing over it.
+   Purple to pink, so it stands out from the popup's blue, the orange icons and the red status pill. */
+.metric-card.metric-card--site-insights {
+  position: relative;
+}
+
+.metric-card-badge {
+  position: absolute;
+  top: -11px;
+  right: 18px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7213ea 0%, #b42bd8 55%, #fd349c 100%);
+  box-shadow: 0 4px 10px rgba(114, 19, 234, 0.35);
+  color: #ffffff;
+  font-family: "Manrope", sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.metric-card-badge svg {
+  display: block;
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+}
+
+.metric-card-badge::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.8), transparent);
+  transform: skewX(-20deg);
+  animation: metric-card-badge-shine 3s ease-in-out infinite;
+}
+
+/* The glint crosses in the first second, then the badge rests until the next one */
+@keyframes metric-card-badge-shine {
+  0% {
+    left: -60%;
+  }
+  35%,
+  100% {
+    left: 130%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .metric-card-badge::after {
+    animation: none;
+    display: none;
+  }
+}
+
 .metric-card:hover {
   box-shadow: 0 10px 22px rgba(0, 0, 0, 0.22);
 }
