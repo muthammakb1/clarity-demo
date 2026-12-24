@@ -449,6 +449,11 @@
       }
 
       $el.empty().append(svg);
+      // A value label wider than its bar's slot would run into the next one's: shrink it to fit
+      $.each(gLabels.childNodes, function (_, text) {
+        var room = band - 4, w = text.getComputedTextLength();
+        if (w > room) text.setAttribute('font-size', (parseFloat(text.getAttribute('font-size')) * room / w).toFixed(1));
+      });
       if (animated) { draw(1); return; }
       animated = true;
       draw(0);

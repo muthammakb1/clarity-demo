@@ -50,13 +50,6 @@
   function whole(v) { return Math.round(v).toLocaleString('en-US'); }
   function percent(v) { return v.toFixed(2) + '%'; }
 
-  // Two decimals for millions, so 1.26M and 1.34M stay distinguishable
-  function compact(v) {
-    if (v >= 1e6) return (v / 1e6).toFixed(2) + 'M';
-    if (v >= 1e3) return (v / 1e3).toFixed(v >= 1e5 ? 0 : 1) + 'K';
-    return whole(v);
-  }
-
   function monthName(date, withYear) {
     return date.toLocaleDateString('en-US', withYear ? { month: 'short', year: 'numeric' } : { month: 'short' });
   }
@@ -98,7 +91,7 @@
           color: SI.charts.MONTH_COLORS[i],
           title: monthName(m.date, true) + ': ' + whole(value) + ' ' + metric.unit
         };
-      }), { valueLabel: compact, barWidth: 36 });
+      }), { valueLabel: whole, barWidth: 36 });   // full numbers: 1,264,772
     });
   }
 
