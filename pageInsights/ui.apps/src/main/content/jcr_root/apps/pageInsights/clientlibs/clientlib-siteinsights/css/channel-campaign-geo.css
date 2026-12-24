@@ -206,20 +206,16 @@
   text-transform: uppercase;
 }
 .ai-traffic-card__metric-value.is-loading {
-  position: relative;
-  overflow: hidden;
   display: inline-block;
   width: 3.5em;
   height: 13px;
   border-radius: 6px;
-  background: var(--si-skeleton-bar);
-  box-shadow: var(--si-skeleton-glow);
+  background: var(--si-skeleton-shimmer);
+  animation: si-skeleton-shimmer 2s ease-in-out infinite;   /* keyframes in main.css */
   color: transparent;
 }
-.ai-traffic-card__metric-value.is-loading::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--si-skeleton-glint);
-  animation: kpi-value-shimmer-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+@media (prefers-reduced-motion: reduce) {
+  .ai-traffic-card__metric-value.is-loading {
+    animation: none;
+  }
 }

@@ -39,14 +39,10 @@
      screen. Keep these at or below these values so they survive. */
   --si-line-strong: #CBD5E1;   /* card, popover, input and button outlines */
   --si-line: #DAE0E8;          /* row dividers, section rules, bar tracks */
-  /* Loading placeholders: icy winter blue. Tinted rather than grey, so they stay
-     visible on a TV even where its near-white tones wash out. */
-  --si-skeleton-bar: linear-gradient(90deg, #D6E8FB, #C3DBF7 50%, #D6E8FB);              /* bars and pills */
-  --si-skeleton-fill: linear-gradient(120deg, #E3F0FE 0%, #CDE2F9 45%, #E6F2FE 100%);    /* blocks */
-  --si-skeleton-glint: linear-gradient(100deg, transparent 25%, rgba(207, 236, 255, 0.55) 40%,
-    rgba(255, 255, 255, 0.95) 50%, rgba(207, 236, 255, 0.55) 60%, transparent 75%);     /* the sweeping light */
-  --si-skeleton-glow: 0 0 4px rgba(147, 197, 253, 0.3);
-  --si-skeleton-line: #E4EEFA;                                                            /* lines between rows */
+  /* Loading placeholders: soft grey with a gentle highlight gliding through.
+     No lighter than this, so they still show on a TV (near-white washes out there). */
+  --si-skeleton-shimmer: linear-gradient(90deg, #D9DFE7 38%, #EEF1F5 50%, #D9DFE7 62%) 0 0 / 300% 100%;
+  --si-skeleton-shimmer-soft: linear-gradient(90deg, #E3E8EE 38%, #F2F5F8 50%, #E3E8EE 62%) 0 0 / 300% 100%;
   --si-shadow-card: 0 1px 3px rgba(16, 24, 40, 0.10), 0 4px 12px rgba(16, 24, 40, 0.12);
   --si-shadow-raised: 0 12px 24px rgba(16, 24, 40, 0.18);
   --sidebar-width: 240px;
@@ -616,28 +612,20 @@ pre {
   margin-top: 4px;
 }
 .kpi-card__value-shimmer {
-  position: relative;
-  overflow: hidden;
   width: 3.5em;
   height: clamp(14px, 1.6vw, 20px);
   margin-top: 4px;
-  border-radius: 8px;
-  background: var(--si-skeleton-bar);
-  box-shadow: var(--si-skeleton-glow);
+  border-radius: 6px;
+  background: var(--si-skeleton-shimmer);
+  animation: si-skeleton-shimmer 2s ease-in-out infinite;
 }
-.kpi-card__value-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--si-skeleton-glint);
-  animation: kpi-value-shimmer-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-@keyframes kpi-value-shimmer-sweep {
-  0% {
-    transform: translateX(-100%);
+/* The highlight moves through the placeholder itself, left to right, then rests a moment */
+@keyframes si-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
   }
-  100% {
-    transform: translateX(100%);
+  to {
+    background-position: 0 0;
   }
 }
 
@@ -649,7 +637,6 @@ pre {
   z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 1px;
   background-color: #FFFFFF;
   border-radius: inherit;
 }
@@ -658,13 +645,8 @@ pre {
 }
 .si-loading-skeleton__row {
   position: relative;
-  overflow: hidden;
   flex: 1;
   min-height: 0;
-  border-bottom: 1px solid var(--si-skeleton-line);
-}
-.si-loading-skeleton__row:last-child {
-  border-bottom: none;
 }
 .si-loading-skeleton__row::before {
   content: "";
@@ -672,66 +654,30 @@ pre {
   top: 50%;
   left: 12px;
   right: 35%;
-  height: 10px;
+  height: 8px;
   transform: translateY(-50%);
-  border-radius: 6px;
-  background: var(--si-skeleton-bar);
-  box-shadow: var(--si-skeleton-glow);
+  border-radius: 4px;
+  background: var(--si-skeleton-shimmer);
+  animation: si-skeleton-shimmer 2s ease-in-out infinite;
 }
-.si-loading-skeleton__row::after,
-.si-loading-skeleton--block::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--si-skeleton-glint);
-  animation: kpi-value-shimmer-sweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+/* Lines of a few lengths, like text */
+.si-loading-skeleton__row:nth-child(3n+2)::before {
+  right: 48%;
 }
-/* Each row's light starts a moment after the one above, so it ripples down the card */
-.si-loading-skeleton__row:nth-child(2)::after { animation-delay: 0.07s; }
-.si-loading-skeleton__row:nth-child(3)::after { animation-delay: 0.14s; }
-.si-loading-skeleton__row:nth-child(4)::after { animation-delay: 0.21s; }
-.si-loading-skeleton__row:nth-child(5)::after { animation-delay: 0.28s; }
-.si-loading-skeleton__row:nth-child(6)::after { animation-delay: 0.35s; }
-.si-loading-skeleton__row:nth-child(7)::after { animation-delay: 0.42s; }
-.si-loading-skeleton__row:nth-child(8)::after { animation-delay: 0.49s; }
-.si-loading-skeleton__row:nth-child(9)::after { animation-delay: 0.56s; }
-.si-loading-skeleton__row:nth-child(10)::after { animation-delay: 0.63s; }
+.si-loading-skeleton__row:nth-child(3n)::before {
+  right: 41%;
+}
 .si-loading-skeleton--block {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: var(--si-skeleton-fill);
-}
-/* A few faint twinkles, like frost catching the light */
-.si-loading-skeleton--block::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.95) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 42% 68%, rgba(255, 255, 255, 0.9) 0 1px, transparent 2px),
-    radial-gradient(circle at 63% 22%, rgba(255, 255, 255, 0.95) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 82% 58%, rgba(255, 255, 255, 0.9) 0 1px, transparent 2px),
-    radial-gradient(circle at 30% 85%, rgba(255, 255, 255, 0.85) 0 1px, transparent 2px);
-  animation: si-skeleton-twinkle 2.4s ease-in-out infinite alternate;
-}
-@keyframes si-skeleton-twinkle {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 1;
-  }
+  background: var(--si-skeleton-shimmer-soft);
+  animation: si-skeleton-shimmer 2s ease-in-out infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kpi-card__value-shimmer::after,
-  .si-loading-skeleton__row::after,
-  .si-loading-skeleton--block::after,
-  .ai-traffic-card__metric-value.is-loading::after {
-    animation: none;
-    background: none;
-  }
-  .si-loading-skeleton--block::before {
+  .kpi-card__value-shimmer,
+  .si-loading-skeleton__row::before,
+  .si-loading-skeleton--block {
     animation: none;
   }
 }
