@@ -33,6 +33,14 @@
     return String(t || '').replace(/^in::\s*/, '');
   }
 
+  /** Live blog page from the page name: "blog:wooden-ceiling-for-home" ->
+   *  "https://www.asianpaints.com/blogs/wooden-ceiling-for-home.html". No "blog:" name, no link. */
+  function blogUrl(page) {
+    var m = /(?:^|:)blog:\s*(.+)$/i.exec(page);
+    var slug = m ? $.trim(m[1]).replace(/\.html$/i, '').replace(/^\/+|\/+$/g, '') : '';
+    return slug ? 'https://www.asianpaints.com/blogs/' + encodeURI(slug) + '.html' : '';
+  }
+
   function td() { return $('<td class="data-table__td"></td>'); }
 
   function renderTopBlogs(list) {
@@ -40,9 +48,14 @@
     var $body = $('#top-blogs-body').empty();
     $.each(rows, function (i, r) {
       var title = cleanTitle(r.title);
+      var href = blogUrl(title);
+      var $page = href
+        ? $('<a class="blogs-page__title-cell" target="_blank" rel="noopener noreferrer"></a>')
+            .attr({ href: href, title: title + ' (opens ' + href + ' in a new tab)' })
+        : $('<span class="blogs-page__title-cell"></span>').attr('title', title);
       $('<tr class="data-table__row"></tr>').append(
         td().append($('<span class="blogs-page__rank"></span>').text(i + 1)),
-        td().append($('<span class="blogs-page__title-cell"></span>').attr('title', title).text(title)),
+        td().append($page.text(title)),
         td().text(compact(r.visits)),
         td().text(percent(r.conversion))
       ).appendTo($body);
