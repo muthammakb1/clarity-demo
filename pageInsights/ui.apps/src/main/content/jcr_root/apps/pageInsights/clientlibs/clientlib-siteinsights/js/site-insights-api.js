@@ -328,11 +328,13 @@
   }
 
   // Cards on both tabs and the device card are covered by a shimmer from the date change until new data arrives.
-  // The channel conversions, Top 10 Pages and YTD Performance cards have their own: channel-campaign-geo.js,
-  // calculators-tools.js and executive-summary.js load their data.
+  // The channel conversions, Top 10 Pages, YTD Performance and Monthly Performance cards have their own:
+  // channel-campaign-geo.js, calculators-tools.js and executive-summary.js load their data.
   function setLoading(loading) {
     $('.si-view[data-view="executive-summary"], .si-view[data-view="traffic-overview"], .device-form-submits')
-      .find('.si-loading-skeleton').not('.channel-conversions .si-loading-skeleton, .top-pages .si-loading-skeleton, .ytd-performance .si-loading-skeleton')
+      .find('.si-loading-skeleton')
+      .not('.channel-conversions .si-loading-skeleton, .top-pages .si-loading-skeleton, ' +
+        '.ytd-performance .si-loading-skeleton, .monthly-performance .si-loading-skeleton')
       .prop('hidden', !loading);
   }
 

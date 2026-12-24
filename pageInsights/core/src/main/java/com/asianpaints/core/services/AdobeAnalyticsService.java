@@ -57,5 +57,13 @@ public interface AdobeAnalyticsService {
      */
     ObjectNode fetchYtdPerformanceMetrics(String end) throws Exception;
 
+    /**
+     * Monthly Performance (Executive Summary): visits, unique visitors and form submits for the month of
+     * the "start" date and the two months before it, each a whole calendar month.
+     * @param start ISO date (yyyy-MM-dd): the calendar's "from" date, can be null (configurable fallback)
+     * @return JSON object with { "monthlyPerformance": { "months": [ ... ] } }, newest month first
+     */
+    ObjectNode fetchMonthlyPerformanceMetrics(String start) throws Exception;
+
 }
 

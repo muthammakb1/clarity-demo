@@ -70,6 +70,8 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     // Reports with both YTD segments can outlast the usual read timeout (25 s seen for 3 months)
     private static final int YTD_SOCKET_TIMEOUT_MS = 90_000;
     private static final long YTD_CACHE_MS = 6 * 60 * 60 * 1000L;
+    // Monthly Performance: the "from" date's month and the months before it
+    private static final int MONTHLY_MONTHS = 3;
 
     // Form submissions on mini form: only these pages are reported, each under its form label
     private static final String[][] MINI_FORMS = {
@@ -705,6 +707,71 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
 
         ObjectNode resp = mapper.createObjectNode();
         resp.set("ytdPerformance", result);
+        return resp;
+    }
+
+    /**
+     * Monthly Performance: the month of the "start" date and the two months before it, each a complete
+     * calendar month (start = 2026-11-23 -> Sep, Oct and Nov 2026). Same metrics as the KPI tiles, without
+     * segments: visits = metrics/visits, uniqueVisitors = metrics/visitors (that month's own unique
+     * visitors), formSubmits = metrics/event9. Newest month first:
+     * { "monthlyPerformance": { "months": [ { "month": "2026-11", "label": "Nov 2026", "visits": 1264772,
+     *   "uniqueVisitors": 894669, "formSubmits": 32335 }, ... ] } }; a month without data has 0.
+     */
+    @Override
+    public ObjectNode fetchMonthlyPerformanceMetrics(String start) throws Exception {
+        requireNonBlank(cfg.api_key(), "api_key");
+        requireNonBlank(cfg.client_id(), "client_id");
+        requireNonBlank(cfg.client_secret(), "client_secret");
+        requireNonBlank(cfg.company_id(), "company_id");
+        requireNonBlank(cfg.rsid(), "rsid");
+
+        final YearMonth newest;
+        try {
+            newest = YearMonth.from(LocalDate.parse(nullTo(cfg.default_start_date(), start)));
+        } catch (Exception e) {
+            throw new IllegalArgumentException("start must be yyyy-MM-dd");
+        }
+        final YearMonth oldest = newest.minusMonths(MONTHLY_MONTHS - 1);
+
+        ObjectNode body = buildDimensionRequestBody(
+                buildDateRange(oldest.atDay(1).toString(), newest.atEndOfMonth().toString()),
+                "variables/daterangemonth", MONTHLY_MONTHS, "metrics/visits", "metrics/visitors", "metrics/event9");
+        JsonNode data = postJsonWithRetry(cfg.reports_endpoint(), body, getAccessToken(), cfg.api_key(),
+                cfg.company_id());
+
+        // Adobe orders rows by metric value, so each row is matched to its month by its label ("Oct 2026")
+        DateTimeFormatter monthLabel = DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH);
+        Map<YearMonth, ArrayNode> byMonth = new HashMap<>();
+        ArrayNode rows = asArray(data.path("rows"));
+        if (rows != null) {
+            for (JsonNode row : rows) {
+                String rawMonth = text(row, "value");
+                if (rawMonth == null) continue;
+                try {
+                    byMonth.put(YearMonth.parse(rawMonth, monthLabel), asArray(row.path("data")));
+                } catch (Exception e) {
+                    log.debug("Monthly performance: skipped row {}", rawMonth);
+                }
+            }
+        }
+
+        ArrayNode months = mapper.createArrayNode();
+        for (YearMonth month = newest; !month.isBefore(oldest); month = month.minusMonths(1)) {
+            ArrayNode values = byMonth.get(month);
+            ObjectNode item = mapper.createObjectNode();
+            item.put("month", month.toString());
+            item.put("label", month.format(monthLabel));
+            item.put("visits", Math.round(number(getIdx(values, 0))));
+            item.put("uniqueVisitors", Math.round(number(getIdx(values, 1))));
+            item.put("formSubmits", Math.round(number(getIdx(values, 2))));
+            months.add(item);
+        }
+
+        ObjectNode result = mapper.createObjectNode();
+        result.set("months", months);
+        ObjectNode resp = mapper.createObjectNode();
+        resp.set("monthlyPerformance", result);
         return resp;
     }
 

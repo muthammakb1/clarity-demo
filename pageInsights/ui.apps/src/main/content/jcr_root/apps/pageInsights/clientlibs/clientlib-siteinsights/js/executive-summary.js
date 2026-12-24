@@ -1,7 +1,8 @@
 /**
  * Executive Summary — Monthly Performance, YTD Performance, Top 10 Pages and
- * Conversions by marketing channel. Monthly Performance uses dummy data until its
- * API is defined, but already follows the date picker.
+ * Conversions by marketing channel.
+ * Monthly Performance loads /bin/analytics/monthly-performance for the calendar's "from" date:
+ * that month and the two months before it.
  * YTD Performance loads /bin/analytics/ytd-performance for the calendar's "to" date:
  * 1 January to the end of the month before that month, against the same period last year.
  * Top 10 Pages shows the topPages data that calculators-tools.js loads.
@@ -15,16 +16,18 @@
 
   var SI = (window.SI = window.SI || {});
 
-  /* ─── Dummy data ───────────────────────────────────────────────────────── */
+  /* ─── Monthly Performance API ──────────────────────────────────────────── */
 
-  // One value per calendar month, Jan to Dec
+  var MONTHLY_API_PATH = '/bin/analytics/monthly-performance';
+  var latestMonthlyRequest = 0;
+  var monthlyTimer = null;
+  var monthlyMonths = [];   // the API's months, newest first ([] before it loads or when it failed)
+
+  // The card's charts; key: field of each month in the API
   var MONTHLY = [
-    { el: '#monthly-visits-chart', unit: 'visits',
-      values: [1012480, 968350, 1045210, 1098640, 1123905, 1076330, 1131480, 1208915, 1340022, 1887570, 1264772, 1187640] },
-    { el: '#monthly-visitors-chart', unit: 'unique visitors',
-      values: [702310, 671880, 724560, 760425, 781230, 748915, 786340, 838720, 924446, 1288440, 894669, 823115] },
-    { el: '#monthly-forms-chart', unit: 'form submits',
-      values: [29850, 27410, 31260, 34120, 35980, 31745, 33690, 42870, 43065, 54952, 32335, 35210] }
+    { el: '#monthly-visits-chart', unit: 'visits', key: 'visits' },
+    { el: '#monthly-visitors-chart', unit: 'unique visitors', key: 'uniqueVisitors' },
+    { el: '#monthly-forms-chart', unit: 'form submits', key: 'formSubmits' }
   ];
 
   /* ─── YTD Performance API ──────────────────────────────────────────────── */
@@ -60,24 +63,75 @@
 
   /* ─── Monthly Performance ──────────────────────────────────────────────── */
 
+  // "2026-11" -> 1 Nov 2026, local time
+  function parseMonth(s) {
+    var p = String(s || '').split('-');
+    return p.length === 2 ? new Date(+p[0], p[1] - 1, 1) : null;
+  }
+
   function drawMonthly() {
-    var months = SI.recentMonths(3);   // newest first
-    var oldest = months[months.length - 1];
-    var sameYear = oldest.getFullYear() === months[0].getFullYear();
-    $('#monthly-range').text(monthName(oldest, !sameYear) + ' \u2013 ' + monthName(months[0], true));
+    var months = $.map(monthlyMonths, function (m) {
+      var date = parseMonth(m.month);
+      return date ? $.extend({ date: date }, m) : null;   // $.map leaves out the nulls
+    });
+
+    if (!months.length) {   // not loaded or failed: no bars rather than old ones
+      $('#monthly-range').text('');
+      $.each(MONTHLY, function (_, metric) {
+        var observer = $(metric.el).data('siBarObserver');   // would redraw the old bars on a resize
+        if (observer) observer.disconnect();
+        $(metric.el).removeData('siBarObserver').empty();
+      });
+      return;
+    }
+
+    var newest = months[0].date, oldest = months[months.length - 1].date;
+    var sameYear = oldest.getFullYear() === newest.getFullYear();
+    $('#monthly-range').text(monthName(oldest, !sameYear) + ' \u2013 ' + monthName(newest, true));
 
     $.each(MONTHLY, function (_, metric) {
-      SI.charts.bar(metric.el, $.map(months, function (month, i) {
-        var value = metric.values[month.getMonth()];
+      SI.charts.bar(metric.el, $.map(months, function (m, i) {
+        var value = isNum(m[metric.key]) ? m[metric.key] : 0;
         return {
-          name: monthName(month),
+          name: monthName(m.date),
           value: value,
           color: SI.charts.MONTH_COLORS[i],
-          title: monthName(month, true) + ': ' + whole(value) + ' ' + metric.unit
+          title: monthName(m.date, true) + ': ' + whole(value) + ' ' + metric.unit
         };
       }), { valueLabel: compact, barWidth: 36 });
     });
   }
+
+  function setMonthlyLoading(loading) {
+    $('.monthly-performance .si-loading-skeleton').prop('hidden', !loading);
+  }
+
+  SI.monthlyPerformance = {
+    load: function () {
+      var request = ++latestMonthlyRequest;
+      setMonthlyLoading(true);
+
+      return $.ajax({
+        url: MONTHLY_API_PATH,
+        method: 'GET',
+        dataType: 'json',
+        data: { start: SI.dateRange.get().startDate }
+      }).done(function (data) {
+        if (request !== latestMonthlyRequest) return; // a newer date range superseded this one
+        var months = data && data.monthlyPerformance && data.monthlyPerformance.months;
+        monthlyMonths = $.isArray(months) ? months : [];
+        drawMonthly();
+        setMonthlyLoading(false);
+      }).fail(function (xhr) {
+        if (request !== latestMonthlyRequest) return;
+        if (window.console) console.error('[Monthly Performance API]', xhr.status, xhr.statusText);
+        monthlyMonths = [];
+        drawMonthly();
+        setMonthlyLoading(false);
+        if (SI.toast && SI.toast.error) SI.toast.error('Could not load monthly performance data.');
+      });
+    }
+  };
 
   /* ─── YTD Performance ──────────────────────────────────────────────────── */
 
@@ -106,6 +160,8 @@
   }
 
   var ytdTooltip = null;   // the card's own text, used while the periods are not known
+  var YTD_MONTHLY_UNIQUES_NOTE = ' Monthly Unique Visitors adds up each month\'s unique visitors, so someone' +
+    ' who visits in more than one month is counted in each of those months.';
 
   /** d: ytdPerformance of the API ({} before it loads or when it failed) */
   function renderYtd(d) {
@@ -114,7 +170,8 @@
     if (ytdTooltip === null) ytdTooltip = $info.attr('data-tooltip') || '';
     var now = periodText(current), before = periodText(last);
     $info.attr('data-tooltip', now && before
-      ? now + ' compared with ' + before + '. Each metric has its own scale.' : ytdTooltip);
+      ? now + ' compared with ' + before + '. Each metric has its own scale.' + YTD_MONTHLY_UNIQUES_NOTE
+      : ytdTooltip);
 
     var $list = $('#ytd-list').empty();
     $.each(YTD_ROWS, function (_, row) {
@@ -219,7 +276,12 @@
       ytdTimer = setTimeout(SI.ytdPerformance.load, 300);
     });
 
-    SI.onView('executive-summary', drawMonthly);
-    $(document).on('si:daterange', drawMonthly);
+    SI.monthlyPerformance.load();
+    $(document).on('si:daterange', function () {
+      latestMonthlyRequest++; // a reply for the old dates must not replace the new ones
+      setMonthlyLoading(true);
+      clearTimeout(monthlyTimer);
+      monthlyTimer = setTimeout(SI.monthlyPerformance.load, 300);
+    });
   });
 })(jQuery);
