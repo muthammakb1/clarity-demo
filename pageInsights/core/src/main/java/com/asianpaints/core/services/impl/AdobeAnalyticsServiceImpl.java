@@ -29,6 +29,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -64,6 +65,11 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     // YTD Performance: both segments are applied together
     private static final List<String> YTD_SEGMENT_IDS = List.of(
             "s200000889_5afecadd311b652145580ad7", "s200000889_669f772d7380410156434b99");
+    // Longest part of a YTD period Adobe is asked for in one report (see fetchYtdPeriod)
+    private static final int YTD_PART_MONTHS = 3;
+    // Reports with both YTD segments can outlast the usual read timeout (25 s seen for 3 months)
+    private static final int YTD_SOCKET_TIMEOUT_MS = 90_000;
+    private static final long YTD_CACHE_MS = 6 * 60 * 60 * 1000L;
 
     // Form submissions on mini form: only these pages are reported, each under its form label
     private static final String[][] MINI_FORMS = {
@@ -77,6 +83,8 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     private final ObjectMapper mapper = new ObjectMapper();
     private CloseableHttpClient http;
     private ExecutorService executor;
+    private ExecutorService ytdExecutor;
+    private final Map<String, CachedYtd> ytdCache = new ConcurrentHashMap<>();
     private volatile AdobeAnalyticsServiceConfig cfg;
 
     // Token cache
@@ -98,12 +106,17 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
                 .build();
         if (this.executor != null) this.executor.shutdown();
         this.executor = Executors.newFixedThreadPool(4);
+        if (this.ytdExecutor != null) this.ytdExecutor.shutdown();
+        // 3 of the 4 connections to Adobe at most, so the other cards are not held up by the YTD parts
+        this.ytdExecutor = Executors.newFixedThreadPool(3);
+        ytdCache.clear();   // the settings (e.g. report suite) may have changed
         log.info("AdobeAnalyticsService activated. Reports endpoint={}", cfg.reports_endpoint());
     }
 
     @Deactivate
     protected void deactivate() {
         if (executor != null) executor.shutdown();
+        if (ytdExecutor != null) ytdExecutor.shutdown();
         try {
             if (http != null) http.close();
         } catch (IOException e) {
@@ -639,6 +652,7 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
      *   conversionRate }, "errors": { ... } } }
      * change is in percent (1 decimal) for the counts and in percentage points for conversionRate;
      * a period that failed has null values (and null changes), with its message in errors.
+     * How a period longer than 3 months is fetched: see fetchYtdPeriod.
      */
     @Override
     public ObjectNode fetchYtdPerformanceMetrics(String end) throws Exception {
@@ -667,9 +681,11 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
 
         Map<String, String> errors = new ConcurrentHashMap<>();
         CompletableFuture<ObjectNode> currentF = runSection("currentYear", errors,
-                () -> fetchYtdPeriod(currentStart, currentEnd, token), ytdPeriod(currentStart, currentEnd));
+                () -> fetchYtdPeriod(currentStart, currentEnd, token, "currentYear", errors),
+                ytdPeriod(currentStart, currentEnd));
         CompletableFuture<ObjectNode> lastF = runSection("lastYear", errors,
-                () -> fetchYtdPeriod(lastStart, lastEnd, token), ytdPeriod(lastStart, lastEnd));
+                () -> fetchYtdPeriod(lastStart, lastEnd, token, "lastYear", errors),
+                ytdPeriod(lastStart, lastEnd));
         ObjectNode current = currentF.join();
         ObjectNode last = lastF.join();
 
@@ -704,19 +720,79 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     }
 
     /**
-     * Totals for one YTD period: metrics/event9 (form submits), metrics/visits and metrics/visitors
-     * (unique visitors) within YTD_SEGMENT_IDS; conversionRate = form submits / visits * 100.
+     * One YTD period: form submits (metrics/event9), visits and unique visitors (metrics/visitors) within
+     * YTD_SEGMENT_IDS; conversionRate = form submits / visits * 100.
+     *
+     * Adobe refuses a report over 11 months with both segments (HTTP 422 oberon_resp_err_unhashes_exceeded,
+     * "max network bytes per report exceeded") but answers one over 3 months. So a period longer than
+     * YTD_PART_MONTHS adds up its visits and form submits from parts of up to 3 months, which is exact for
+     * counts. Unique visitors cannot be added up (someone who visits in March and July is one visitor), so
+     * they are asked for once over the whole period; if Adobe refuses that too, uniqueVisitors stays null
+     * and the reason goes in errors under "<name>.uniqueVisitors".
+     * A complete period is kept for YTD_CACHE_MS: past months hardly change, and the card reloads on every
+     * date change.
      */
-    private ObjectNode fetchYtdPeriod(LocalDate start, LocalDate end, String token) throws Exception {
+    private ObjectNode fetchYtdPeriod(LocalDate start, LocalDate end, String token, String name,
+                                      Map<String, String> errors) throws Exception {
+        final String cacheKey = start + "/" + end;
+        CachedYtd cached = ytdCache.get(cacheKey);
+        if (cached != null && cached.expiresAtMs > System.currentTimeMillis()) {
+            return cached.period.deepCopy();
+        }
+
+        double formSubmits = 0;
+        double visits = 0;
+        Double visitors;
+        boolean complete = true;
+        if (end.isBefore(start.plusMonths(YTD_PART_MONTHS))) {
+            double[] t = ytdTotals(start, end, token, "metrics/event9", "metrics/visits", "metrics/visitors");
+            formSubmits = t[0];
+            visits = t[1];
+            visitors = t[2];
+        } else {
+            CompletableFuture<double[]> visitorsF = ytdAsync(() -> ytdTotals(start, end, token, "metrics/visitors"));
+            List<CompletableFuture<double[]>> parts = new ArrayList<>();
+            for (LocalDate from = start; !from.isAfter(end); from = from.plusMonths(YTD_PART_MONTHS)) {
+                final LocalDate partStart = from;
+                final LocalDate partEnd = from.plusMonths(YTD_PART_MONTHS).minusDays(1).isAfter(end)
+                        ? end : from.plusMonths(YTD_PART_MONTHS).minusDays(1);
+                parts.add(ytdAsync(() -> ytdTotals(partStart, partEnd, token, "metrics/event9", "metrics/visits")));
+            }
+            for (CompletableFuture<double[]> part : parts) {
+                double[] t = await(part);
+                formSubmits += t[0];
+                visits += t[1];
+            }
+            try {
+                visitors = await(visitorsF)[0];
+            } catch (Exception e) {
+                log.warn("YTD {}: no unique visitors for {} to {}: {}", name, start, end, e.toString());
+                errors.put(name + ".uniqueVisitors", String.valueOf(e.getMessage()));
+                visitors = null;
+                // Too large is Adobe's fixed answer for this period; any other failure may pass next time
+                complete = e instanceof ReportsApiException && ((ReportsApiException) e).isTooLarge();
+            }
+        }
+
+        ObjectNode period = ytdPeriod(start, end);
+        period.put("visits", Math.round(visits));
+        if (visitors != null) period.put("uniqueVisitors", Math.round(visitors));
+        period.put("formSubmits", Math.round(formSubmits));
+        period.put("conversionRate", round2(visits > 0 ? (formSubmits / visits) * 100 : 0));
+        if (complete) {
+            ytdCache.put(cacheKey, new CachedYtd(period.deepCopy(), System.currentTimeMillis() + YTD_CACHE_MS));
+        }
+        return period;
+    }
+
+    /** Totals of the given metrics from start to end (both included) within YTD_SEGMENT_IDS, in their order. */
+    private double[] ytdTotals(LocalDate start, LocalDate end, String token, String... metricIds) throws Exception {
         ObjectNode body = mapper.createObjectNode();
         body.put("rsid", cfg.rsid());
 
         ArrayNode globalFilters = mapper.createArrayNode();
         ObjectNode date = obj("type", "dateRange");
-        // Whole days, ending at midnight after "end" (Adobe's own format). The usual ...T23:59:59.999 end
-        // makes Adobe count the range in minutes, and with both segments 11 months of that is more than one
-        // report may use: HTTP 422 oberon_resp_err_unhashes_exceeded ("max network bytes per report exceeded").
-        date.put("dateRange", start + "T00:00:00.000/" + end.plusDays(1) + "T00:00:00.000");
+        date.put("dateRange", buildDateRange(start.toString(), end.toString()));
         globalFilters.add(date);
         for (String segmentId : YTD_SEGMENT_IDS) {
             ObjectNode segment = obj("type", "segment");
@@ -726,32 +802,60 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
         body.set("globalFilters", globalFilters);
 
         ArrayNode metrics = mapper.createArrayNode();
-        metrics.add(obj("id", "metrics/event9"));
-        metrics.add(obj("id", "metrics/visits"));
-        metrics.add(obj("id", "metrics/visitors"));
+        for (String metricId : metricIds) {
+            metrics.add(obj("id", metricId));
+        }
         ObjectNode metricContainer = mapper.createObjectNode();
         metricContainer.set("metrics", metrics);
         body.set("metricContainer", metricContainer);
 
         // Retried on a temporary error: these reports run in the burst of reports after a date change
-        JsonNode data = postJsonWithRetry(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id());
+        JsonNode data = postJsonWithRetry(cfg.reports_endpoint(), body, token, cfg.api_key(), cfg.company_id(),
+                YTD_SOCKET_TIMEOUT_MS);
 
         ArrayNode filtered = asArray(data.at("/summaryData/filteredTotals"));
         ArrayNode totals = asArray(data.at("/summaryData/totals"));
         ArrayNode source = (filtered != null && filtered.size() > 0) ? filtered : totals;
-        if (source == null || source.size() < 3) {
+        if (source == null || source.size() < metricIds.length) {
             throw new IOException("Reports API returned no totals: " + data.path("summaryData"));
         }
-        double formSubmits = number(source.get(0));
-        double visits = number(source.get(1));
-        double visitors = number(source.get(2));
+        double[] values = new double[metricIds.length];
+        for (int i = 0; i < metricIds.length; i++) {
+            values[i] = number(source.get(i));
+        }
+        return values;
+    }
 
-        ObjectNode period = ytdPeriod(start, end);
-        period.put("visits", Math.round(visits));
-        period.put("uniqueVisitors", Math.round(visitors));
-        period.put("formSubmits", Math.round(formSubmits));
-        period.put("conversionRate", round2(visits > 0 ? (formSubmits / visits) * 100 : 0));
-        return period;
+    /** Runs a YTD part on its own pool: the period task waiting for it holds a thread of the main pool. */
+    private <T> CompletableFuture<T> ytdAsync(Callable<T> task) {
+        return CompletableFuture.supplyAsync(() -> {
+            try {
+                return task.call();
+            } catch (Exception e) {
+                throw new CompletionException(e);
+            }
+        }, ytdExecutor);
+    }
+
+    /** join() that throws the task's own exception, so its message reaches errors unchanged. */
+    private static <T> T await(CompletableFuture<T> future) throws Exception {
+        try {
+            return future.join();
+        } catch (CompletionException e) {
+            if (e.getCause() instanceof Exception) throw (Exception) e.getCause();
+            throw e;
+        }
+    }
+
+    /** A complete YTD period and until when it may be served from the cache. */
+    private static final class CachedYtd {
+        final ObjectNode period;
+        final long expiresAtMs;
+
+        CachedYtd(ObjectNode period, long expiresAtMs) {
+            this.period = period;
+            this.expiresAtMs = expiresAtMs;
+        }
     }
 
     /** Change from last to current in percent, 1 decimal; null without both values or when last is 0. */
@@ -1453,7 +1557,17 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
     }
 
     private JsonNode postJson(String url, JsonNode body, String bearer, String apiKey, String companyId) throws Exception {
+        return postJson(url, body, bearer, apiKey, companyId, cfg.socket_timeout_ms());
+    }
+
+    /** postJson that waits up to socketTimeoutMs for Adobe's reply instead of the configured read timeout. */
+    private JsonNode postJson(String url, JsonNode body, String bearer, String apiKey, String companyId,
+                              int socketTimeoutMs) throws Exception {
         HttpPost post = new HttpPost(url);
+        post.setConfig(RequestConfig.custom()
+                .setConnectTimeout(cfg.connect_timeout_ms())
+                .setSocketTimeout(socketTimeoutMs)
+                .build());
         post.setHeader("Authorization", "Bearer " + bearer);
         post.setHeader("x-api-key", apiKey);
         post.setHeader("x-proxy-global-company-id", companyId);
@@ -1484,9 +1598,14 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
      */
     private JsonNode postJsonWithRetry(String url, JsonNode body, String bearer, String apiKey, String companyId)
             throws Exception {
+        return postJsonWithRetry(url, body, bearer, apiKey, companyId, cfg.socket_timeout_ms());
+    }
+
+    private JsonNode postJsonWithRetry(String url, JsonNode body, String bearer, String apiKey, String companyId,
+                                       int socketTimeoutMs) throws Exception {
         for (int attempt = 1; ; attempt++) {
             try {
-                return postJson(url, body, bearer, apiKey, companyId);
+                return postJson(url, body, bearer, apiKey, companyId, socketTimeoutMs);
             } catch (IOException ex) {
                 boolean temporary = !(ex instanceof ReportsApiException) || ((ReportsApiException) ex).isTemporary();
                 int maxAttempts = ex instanceof java.net.SocketTimeoutException ? 2 : 3;
@@ -1509,6 +1628,11 @@ public class AdobeAnalyticsServiceImpl implements AdobeAnalyticsService {
 
         boolean isTemporary() {
             return status == 429 || status >= 500;
+        }
+
+        /** Adobe will not run a report this big (HTTP 422 oberon_resp_err_unhashes_exceeded). */
+        boolean isTooLarge() {
+            return status == 422 && String.valueOf(getMessage()).contains("unhashes_exceeded");
         }
     }
 
