@@ -1,0 +1,108 @@
+@import "../../../../../../../../../../../../../APFrontEndHtml/scss-final/styledependencylinks.scss";
+
+
+//Header , Move out later
+.visualizer-header-wrapper {
+    background: #EEE8E2 ;
+    padding: 16px 14px 22px 14px;
+    @include tabToLarge() {
+        padding: 15px 45px;
+    }
+    .header-block {
+        display: flex;
+        a.web-logo {
+            flex: 1;
+            align-self: center;
+            img {
+                max-width: 90px;
+                width: 100%;
+                @include tabToLarge() {
+                    max-width: 160px;
+                }
+            }
+        }
+        p {
+            flex: 1;
+            align-self: center;
+            text-align: center;
+            margin: 0;
+            font-weight: 700;
+            color: #222222;
+            margin: 0;
+            font-size: 12px;
+            line-height: 100%;
+            letter-spacing: -0.5px;
+            @include tabToLarge() {
+                font-size: 18px;
+                color: #000000;
+                letter-spacing: -0.4px;
+            }
+        }
+        a.close-icon {
+            flex: 1;
+            text-align: right;
+            align-self: center;
+        }
+    }
+}
+
+//Footer , To move out later
+.visualizer-footer-wrapper {
+    position: fixed;
+    bottom: 0;
+    text-align: center;
+    width: 100%;
+    .footer-block {
+        padding: 13px 0 22px 0;
+        @include forAllMobileScreen() {
+            border-top: solid 1px #E5E7EB;
+        }
+        @include tabToLarge() {
+            padding: 13px 0 22px 0;
+        }
+        &::before {
+            @include tabToLarge() {
+                content: '';
+                display: block;
+                width: 430px;
+                height: 1px;
+                background-color: #E5E7EB;
+                margin: 0px auto 26px;
+            }
+        }
+        .rights-text {
+            font-size: 10px;
+            line-height: 15px;
+            color: #6A7282;
+            letter-spacing: 0px;
+            font-weight: 400;
+            margin: 0 0 6px 0;
+            @include tabToLarge() {
+                margin: 0 0 8px 0;
+            }
+        }
+        .links-block {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            p.seperator {
+                line-height: 15px;
+                font-size: 10px;
+                align-self: center;
+                margin: 0;
+                align-self: center;
+                color: #D1D5DC;
+            }
+            a {
+                font-size: 10px;
+                line-height: 15px;
+                color: #4A5565;
+                letter-spacing: 0px;
+                font-weight: 400;
+                margin: 0;
+                text-decoration: underline;
+                align-self: center;
+            }
+        }
+    }
+}

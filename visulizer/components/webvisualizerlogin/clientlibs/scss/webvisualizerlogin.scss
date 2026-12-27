@@ -1,0 +1,114 @@
+@import "../../../../../../../../../../../../../APFrontEndHtml/scss-final/styledependencylinks.scss";
+
+.viusalizer-login {
+    .detail-container {
+        position: relative;
+        .bg-img-text {
+            img.banner-image {
+                width: 100%;
+                height: auto;
+            }
+            .dash-line {
+                display: block;
+                border: solid 1px #000000;
+                width: 26px;
+                margin: auto;
+                transform: translateY(-10px);
+                @include tabToLarge() {
+                    display: none;
+                }
+            }
+            .text-div {
+                background: linear-gradient(180deg, #FAFCFF 0%, #DDE8FC 100%);
+                box-shadow:
+                    0px 4px 6px -4px rgba(0, 0, 0, 0.1),
+                    0px 10px 15px -3px rgba(0, 0, 0, 0.1);
+                border-radius: 20px;
+                padding: 24px 32px 24px 32px;
+                @include forAllMobileScreen() {
+                    border-top-left-radius: 20px;
+                    border-top-right-radius: 20px;
+                    transform: translateY(-10%);
+                }
+                @include tabToLarge() {
+                    padding: 34px 32px 30px 32px;
+                    bottom: 75px;
+                    left: 5.5%;
+                    position: absolute;
+                }
+                h2.text-title {
+                    font-weight: 700;
+                    font-size: 40px;
+                    line-height: 44px;
+                    letter-spacing: -4%;
+                    width: 65%;
+                    margin: 0 0 10px;
+                    text-align: left;
+                    color: #232426;
+                    @include tabToLarge() {
+                        margin: 0 0 10px;
+                    }
+                }
+                p.text-sub {
+                    font-weight: 600;
+                    font-size: 14px;
+                    line-height: 20px;
+                    letter-spacing: 0px;
+                    color: #53565A;
+                    margin: 0 0 22px;
+                }
+                .text-detail {
+                    display: flex;
+                    gap: 16px;
+                    margin: 0 0 20px 0;
+                    @include tabToLarge() { 
+                        margin: 0 0 30px 0;
+                        gap: 14px;
+                    }
+                    p {
+                        font-weight: 500;
+                        color: #597A9E;
+                        align-self: center;
+                        margin: 0;
+                        font-size: 13px;
+                        line-height: 19.5px;
+                        letter-spacing: 0px;
+                        @include tabToLarge() { 
+                        }
+                    }
+                }
+                .button-container {
+                    @include tabToLarge() {  
+                        margin: 10px 0 0;
+                    }
+                    p {
+                        font-weight: 500;
+                        text-align: left;
+                        color: #000000;
+                        margin: 0 0 20px 0;
+                        @include tabToLarge() {  
+                            font-size: 13px;
+                            line-height: 100%;
+                            letter-spacing: 0px;
+                            text-align: center;
+                            margin: 0 0 9px 0;
+                        }
+                    }
+                    button {
+                        font-weight: 700;
+                        background: #000000;
+                        box-shadow: 0px 12px 20px 0px rgba(55, 65, 81, 0.15);
+                        color: #ffffff;
+                        border-radius: 10px;
+                        font-size: 16px;
+                        line-height: 24px;
+                        letter-spacing: -0.36px;
+                        width: 100%;
+                        padding: 15px 0;
+                    }
+                }
+            } 
+            
+        }
+    }
+}
