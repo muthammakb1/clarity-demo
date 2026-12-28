@@ -12,10 +12,13 @@
 
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
 
+  /** One decimal, halves always up: 8,450 -> 8.5K, 8,640 -> 8.6K, 8,650 -> 8.7K.
+   *  Rounds whole tenths first, because toFixed on v / 1000 turns 8,450 into 8.4K (8.45 is not exact in binary). */
   function compact(v) {
     if (!isNum(v)) return '';
-    if (v >= 1e6) return (v / 1e6).toFixed(1) + 'M';
-    if (v >= 1e3) return (v / 1e3).toFixed(1) + 'K';
+    var tenthsOfK = Math.round(v / 100);
+    if (tenthsOfK >= 10000) return (Math.round(v / 1e5) / 10).toFixed(1) + 'M'; // 999,950 and up: 1.0M, not 1000.0K
+    if (v >= 1e3) return (tenthsOfK / 10).toFixed(1) + 'K';
     return String(Math.round(v));
   }
 
