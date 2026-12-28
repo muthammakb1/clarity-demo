@@ -1,278 +1,324 @@
 @import "../../../../../../../../../../../../../APFrontEndHtml/scss-final/styledependencylinks.scss";
 
-
-//Header , Move out later
-.visualizer-header-wrapper {
-    background: #EEE8E2 ;
-    padding: 16px 14px 22px 14px;
-    @include tabToLarge() {
-        padding: 15px 45px;
-    }
-    .header-block {
-        display: flex;
-        a.web-logo {
-            flex: 1;
-            align-self: center;
-            img {
-                max-width: 90px;
-                width: 100%;
-                @include tabToLarge() {
-                    max-width: 160px;
-                }
-            }
-        }
-        p {
-            flex: 1;
-            align-self: center;
-            text-align: center;
-            margin: 0;
-            font-weight: 700;
-            color: #222222;
-            margin: 0;
-            font-size: 12px;
-            line-height: 100%;
-            letter-spacing: -0.5px;
-            @include tabToLarge() {
-                font-size: 18px;
-                color: #000000;
-                letter-spacing: -0.4px;
-            }
-        }
-        a.close-icon {
-            flex: 1;
-            text-align: right;
-            align-self: center;
-        }
-    }
-}
-
-//Page wrapper : footer sits in the normal flow, pushed to the bottom when the content is short
 .visualizer-page {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
     background: #ECEFF4;
+
     @include tabToLarge() {
         background: #FFFFFF;
     }
+
     .visualizer-step-1 {
         flex: 1 0 auto;
     }
-}
 
-//Step 1 : Landing page (Interior / Exterior selection)
-.visualizer-step-1 {
-    padding: 24px 12px 72px;
-    @include tabToLarge() {
-        padding: 48px 45px;
-    }
-    .login-details {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
+    //Header , Move out later
+    .visualizer-header-wrapper {
+        background: #EEE8E2;
+        padding: 16px 14px 22px 14px;
+
         @include tabToLarge() {
-            align-items: flex-start;
+            padding: 15px 45px;
         }
-        .login-name p {
-            margin: 0;
-            font-weight: 400;
-            font-size: 16px;
-            line-height: 20px;
-            letter-spacing: 0px;
-            color: #6A7282;
-            @include tabToLarge() {
-                font-size: 18px;
+
+        .header-block {
+            display: flex;
+
+            a.web-logo {
+                flex: 1;
+                align-self: center;
+
+                img {
+                    max-width: 90px;
+                    width: 100%;
+
+                    @include tabToLarge() {
+                        max-width: 160px;
+                    }
+                }
             }
-            span {
+
+            p {
+                flex: 1;
+                align-self: center;
+                text-align: center;
+                margin: 0;
                 font-weight: 700;
                 color: #222222;
+                margin: 0;
+                font-size: 12px;
+                line-height: 100%;
+                letter-spacing: -0.5px;
+
+                @include tabToLarge() {
+                    font-size: 18px;
+                    color: #000000;
+                    letter-spacing: -0.4px;
+                }
             }
-        }
-        a.your-visualization-button {
-            display: inline-block;
-            padding: 8px 7px;
-            border: solid 1px #000000;
-            border-radius: 10px;
-            font-weight: 700;
-            font-size: 14px;
-            line-height: 20px;
-            letter-spacing: 0px;
-            color: #000000;
-            text-decoration: none;
-            white-space: nowrap;
-            @include tabToLarge() {
-                padding: 10px 14px;
+
+            a.close-icon {
+                flex: 1;
+                text-align: right;
+                align-self: center;
             }
         }
     }
-    .main-selection-container {
-        margin: 18px 0 0;
+
+    //Step 1 : Landing page (Interior / Exterior selection)
+    .visualizer-step-1 {
+        padding: 24px 12px 72px;
+
         @include tabToLarge() {
+            padding: 48px 45px;
+        }
+
+        .login-details {
             display: flex;
-            flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
-            column-gap: 12px;
-            row-gap: 24px;
-            margin: 50px 0 0;
-            padding-right: clamp(0px, calc(7vw - 45px), 57px);
-        }
-        .title-text {
-            margin: 0 0 12px;
+            gap: 12px;
+
             @include tabToLarge() {
-                flex: 0 0 auto;
-                margin: 0;
+                align-items: flex-start;
             }
-            //max-width in em (scales with the font size) breaks the line after "your";
-            //the heading is orange and ::first-line paints the first line dark
-            h1 {
-                max-width: 8em;
+
+            .login-name p {
                 margin: 0;
-                font-weight: 700;
-                font-size: 22px;
-                line-height: 30px;
+                font-weight: 400;
+                font-size: 16px;
+                line-height: 20px;
                 letter-spacing: 0px;
-                text-align: left;
-                color: #F47838;
+                color: #6A7282;
+
                 @include tabToLarge() {
-                    font-size: clamp(36px, 3.334vw, 48px);
-                    line-height: 1.25;
+                    font-size: 18px;
                 }
-                &::first-line {
-                    color: #374151;
+
+                span {
+                    font-weight: 700;
+                    color: #222222;
+                }
+            }
+
+            a.your-visualization-button {
+                display: inline-block;
+                padding: 8px 7px;
+                border: solid 1px #000000;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: 14px;
+                line-height: 20px;
+                letter-spacing: 0px;
+                color: #000000;
+                text-decoration: none;
+                white-space: nowrap;
+
+                @include tabToLarge() {
+                    padding: 10px 14px;
                 }
             }
         }
-        .wall-select-container {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
+
+        .main-selection-container {
+            margin: 18px 0 0;
+
             @include tabToLarge() {
-                flex: 1 1 600px;
-                flex-direction: row;
-                gap: 32px;
-                max-width: 906px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                align-items: center;
+                column-gap: 12px;
+                row-gap: 24px;
+                margin: 50px 0 0;
+                padding-right: clamp(0px, calc(7vw - 45px), 57px);
             }
-            a.wall-select {
-                display: block;
-                padding: 8px;
-                border-radius: 10px;
-                background: linear-gradient(180deg, #FFEED9 58%, #FFFFFF 100%);
-                box-shadow: 0px 4px 20px 0px rgba(0, 0, 0, 0.08);
-                color: #374151;
-                text-decoration: none;
+
+            .title-text {
+                margin: 0 0 12px;
+
                 @include tabToLarge() {
-                    flex: 1 1 0;
-                    padding: 10px;
+                    flex: 0 0 auto;
+                    margin: 0;
                 }
-                picture {
-                    display: block;
-                }
-                img.wall-image {
-                    display: block;
-                    width: 100%;
-                    height: auto;
-                    aspect-ratio: 1.39;
-                    object-fit: cover;
-                    border-radius: 6px;
-                }
-                .wall-details {
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    gap: 12px;
-                    padding: 17px 12px 8px 8px;
+
+                //max-width in em (scales with the font size) breaks the line after "your";
+                //the heading is orange and ::first-line paints the first line dark
+                h1 {
+                    max-width: 8em;
+                    margin: 0;
+                    font-weight: 700;
+                    font-size: 22px;
+                    line-height: 30px;
+                    letter-spacing: 0px;
+                    text-align: left;
+                    color: #F47838;
+
                     @include tabToLarge() {
-                        padding: 22px 16px 11px 10px;
+                        font-size: clamp(36px, 3.334vw, 48px);
+                        line-height: 1.25;
                     }
-                    p {
-                        margin: 0;
-                        font-weight: 400;
-                        font-size: 14px;
-                        line-height: 22px;
-                        letter-spacing: 0px;
+
+                    &::first-line {
                         color: #374151;
-                        @include tabToLarge() {
-                            font-size: 18px;
-                            line-height: 25px;
-                        }
-                        span {
-                            display: block;
-                        }
-                        .wall-type {
-                            font-weight: 600;
-                        }
                     }
-                    svg.wall-arrow {
-                        flex-shrink: 0;
-                        width: 22px;
-                        height: 22px;
+                }
+            }
+
+            .wall-select-container {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+
+                @include tabToLarge() {
+                    flex: 1 1 600px;
+                    flex-direction: row;
+                    gap: 32px;
+                    max-width: 906px;
+                }
+
+                a.wall-select {
+                    display: block;
+                    padding: 8px;
+                    border-radius: 10px;
+                    background: linear-gradient(180deg, #FFEED9 58%, #FFFFFF 100%);
+                    box-shadow: 0px 4px 20px 0px rgba(0, 0, 0, 0.08);
+                    color: #374151;
+                    text-decoration: none;
+
+                    @include tabToLarge() {
+                        flex: 1 1 0;
+                        padding: 10px;
+                    }
+
+                    picture {
+                        display: block;
+                    }
+
+                    img.wall-image {
+                        display: block;
+                        width: 100%;
+                        height: auto;
+                        aspect-ratio: 1.39;
+                        object-fit: cover;
+                        border-radius: 6px;
+                    }
+
+                    .wall-details {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        gap: 12px;
+                        padding: 17px 12px 8px 8px;
+
                         @include tabToLarge() {
-                            width: 28px;
-                            height: 28px;
+                            padding: 22px 16px 11px 10px;
+                        }
+
+                        p {
+                            margin: 0;
+                            font-weight: 400;
+                            font-size: 14px;
+                            line-height: 22px;
+                            letter-spacing: 0px;
+                            color: #374151;
+
+                            @include tabToLarge() {
+                                font-size: 18px;
+                                line-height: 25px;
+                            }
+
+                            span {
+                                display: block;
+                            }
+
+                            .wall-type {
+                                font-weight: 600;
+                            }
+                        }
+
+                        svg.wall-arrow {
+                            flex-shrink: 0;
+                            width: 22px;
+                            height: 22px;
+
+                            @include tabToLarge() {
+                                width: 28px;
+                                height: 28px;
+                            }
                         }
                     }
                 }
             }
         }
     }
-}
 
-//Footer , To move out later
-.visualizer-footer-wrapper {
-    text-align: center;
-    width: 100%;
-    .footer-block {
-        padding: 13px 0 22px 0;
-        @include forAllMobileScreen() {
-            border-top: solid 1px #E5E7EB;
-        }
-        @include tabToLarge() {
+    //Footer , To move out later
+    .visualizer-footer-wrapper {
+        text-align: center;
+        width: 100%;
+
+        .footer-block {
             padding: 13px 0 22px 0;
-        }
-        &::before {
+
+            @include forAllMobileScreen() {
+                border-top: solid 1px #E5E7EB;
+            }
+
             @include tabToLarge() {
-                content: '';
-                display: block;
-                width: 430px;
-                height: 1px;
-                background-color: #E5E7EB;
-                margin: 0px auto 26px;
+                padding: 13px 0 22px 0;
             }
-        }
-        .rights-text {
-            font-size: 10px;
-            line-height: 15px;
-            color: #6A7282;
-            letter-spacing: 0px;
-            font-weight: 400;
-            margin: 0 0 6px 0;
-            @include tabToLarge() {
-                margin: 0 0 8px 0;
+
+            &::before {
+                @include tabToLarge() {
+                    content: '';
+                    display: block;
+                    width: 430px;
+                    height: 1px;
+                    background-color: #E5E7EB;
+                    margin: 0px auto 26px;
+                }
             }
-        }
-        .links-block {
-            display: flex;
-            justify-content: center;
-            gap: 12px;
-            p.seperator {
-                line-height: 15px;
-                font-size: 10px;
-                align-self: center;
-                margin: 0;
-                align-self: center;
-                color: #D1D5DC;
-            }
-            a {
+
+            .rights-text {
                 font-size: 10px;
                 line-height: 15px;
-                color: #4A5565;
+                color: #6A7282;
                 letter-spacing: 0px;
                 font-weight: 400;
-                margin: 0;
-                text-decoration: underline;
-                align-self: center;
+                margin: 0 0 6px 0;
+
+                @include tabToLarge() {
+                    margin: 0 0 8px 0;
+                }
+            }
+
+            .links-block {
+                display: flex;
+                justify-content: center;
+                gap: 12px;
+
+                p.seperator {
+                    line-height: 15px;
+                    font-size: 10px;
+                    align-self: center;
+                    margin: 0;
+                    align-self: center;
+                    color: #D1D5DC;
+                }
+
+                a {
+                    font-size: 10px;
+                    line-height: 15px;
+                    color: #4A5565;
+                    letter-spacing: 0px;
+                    font-weight: 400;
+                    margin: 0;
+                    text-decoration: underline;
+                    align-self: center;
+                }
             }
         }
     }
