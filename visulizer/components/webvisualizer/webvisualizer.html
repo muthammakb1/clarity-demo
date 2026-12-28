@@ -1,4 +1,7 @@
 
+<!--Page wrapper : keeps the footer at the bottom of the screen. Move to the page template along with header/footer later-->
+<div class="visualizer-page">
+
 <!--Header , To move out later-->
 <header class="visualizer-header-wrapper main">
     <div class="header-block">
@@ -9,14 +12,13 @@
                 <source media="(min-width:320px)"
                     srcset="https://beta.asianpaints.com/content/dam/web/header_logo_mobile.png">
                 <img loading="eager" fetchpriority="high"
-                    src="https://beta.asianpaints.com/content/dam/web/header_logo_desktop.png" alt=""
+                    src="https://beta.asianpaints.com/content/dam/web/header_logo_desktop.png" alt="Asian Paints"
                     title="" class="banner-image">
-            </picture>
             </picture>
         </a>
         <p>VISUALISER</p>
         <a class="close-icon" href="">
-            <img src="https://beta.asianpaints.com/content/dam/web/close_icon_visulaizer.svg" />
+            <img src="https://beta.asianpaints.com/content/dam/web/close_icon_visulaizer.svg" alt="Close" />
         </a>
     </div>
 </header>
@@ -25,40 +27,59 @@
 <div class="visualizer-step-1 main">
     <div class="login-details">
         <div class="login-name">
-            <p>
-            Hello,
-            <span>Raj</span>
-            </p>
+            <p>Hello, <span>Raj</span></p>
         </div>
         <div class="your-visualization-button-container">
-            <a class="">
-            Your Visualisations
-            </a>
+            <a href="" class="your-visualization-button">Your Visualisations</a>
         </div>
     </div>
     <div class="main-selection-container">
         <div class="title-text">
-            <p>Reimagine your</p>
-            <p>wall colours.</p>
+            <h1>Reimagine your wall colours.</h1>
         </div>
         <div class="wall-select-container">
             <a href="" class="wall-select">
                 <picture>
-                             <source media="(min-width:992px)"
-                    srcset="https://beta.asianpaints.com/content/dam/web/header_logo_desktop.png">
-                <source media="(min-width:320px)"
-                    srcset="https://beta.asianpaints.com/content/dam/web/header_logo_mobile.png">
-                <img loading="eager" fetchpriority="high"
-                    src="https://beta.asianpaints.com/content/dam/web/header_logo_desktop.png" alt=""
-                    title="" class="banner-image">
+                    <source media="(min-width:992px)"
+                        srcset="https://beta.asianpaints.com/content/dam/web/interior-desk.png">
+                    <source media="(min-width:320px)"
+                        srcset="https://beta.asianpaints.com/content/dam/web/interior-mob.png">
+                    <img loading="eager"
+                        src="https://beta.asianpaints.com/content/dam/web/interior-desk.png"
+                        alt="Living room with a green painted wall" class="wall-image">
                 </picture>
                 <div class="wall-details">
-                    
+                    <p>
+                        <span class="wall-label">Colour</span>
+                        <span class="wall-type">Interior Walls</span>
+                    </p>
+                    <svg class="wall-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M1 12h22M13 2l10 10-10 10" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
                 </div>
             </a>
-            <div>
-
-            </div>
+            <a href="" class="wall-select">
+                <picture>
+                    <source media="(min-width:992px)"
+                        srcset="https://beta.asianpaints.com/content/dam/web/ex-desk.png">
+                    <source media="(min-width:320px)"
+                        srcset="https://beta.asianpaints.com/content/dam/web/ex-mob.png">
+                    <img loading="eager"
+                        src="https://beta.asianpaints.com/content/dam/web/ex-desk.png"
+                        alt="Modern house exterior" class="wall-image">
+                </picture>
+                <div class="wall-details">
+                    <p>
+                        <span class="wall-label">Colour</span>
+                        <span class="wall-type">Exterior Walls</span>
+                    </p>
+                    <svg class="wall-arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M1 12h22M13 2l10 10-10 10" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </div>
+            </a>
         </div>
     </div>
 </div>
@@ -79,3 +100,5 @@
         </div>
     </div>
 </footer>
+
+</div>
