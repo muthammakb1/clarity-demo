@@ -271,6 +271,460 @@
         }
     }
 
+    // =================================================================
+    // START : Upload popup (<dialog>, opened by webvisualizer.js)
+    // Mobile : full-height sheet from the bottom. Desktop : centred box.
+    // =================================================================
+    .upload-popup {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        height: calc(100vh - 24px);
+        height: calc(100dvh - 24px);
+        max-height: none;
+        margin: auto 0 0;
+        padding: 0;
+        border: 0;
+        border-radius: 20px 20px 0 0;
+        background: #FFFFFF;
+        color: #374151;
+        overflow: hidden;
+
+        // fit-content (not auto) : a fixed <dialog> with height auto stretches to the full screen
+        @include tabToLarge() {
+            width: calc(100% - 64px);
+            max-width: 800px;
+            height: fit-content;
+            max-height: calc(100vh - 48px);
+            margin: auto;
+            border-radius: 24px;
+        }
+
+        // Sizes below include padding + border, whatever the site's global box-sizing is
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        // Buttons do not inherit the page font by default
+        button {
+            font-family: inherit;
+        }
+
+        &[open] {
+            animation: wv-popup-in 0.2s ease-out;
+        }
+
+        &::backdrop {
+            background: rgba(0, 0, 0, 0.6);
+        }
+
+        // [hidden] must win over display: flex / grid below
+        [hidden] {
+            display: none !important;
+        }
+
+        // Scrolls inside the popup (never the page) when the content is taller than the screen
+        .upload-popup-inner {
+            height: 100%;
+            padding: 20px 16px 24px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+
+            @include tabToLarge() {
+                height: auto;
+                max-height: calc(100vh - 48px);
+                padding: 32px;
+            }
+        }
+
+        // START : Popup header
+        .upload-popup-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+
+            .upload-popup-title {
+                margin: 0;
+                font-weight: 700;
+                font-size: 24px;
+                line-height: 120%;
+                letter-spacing: -0.96px;
+                text-align: left;
+                color: #374151;
+
+                @include tabToLarge() {
+                    line-height: 100%;
+                }
+            }
+
+            .upload-popup-close {
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                width: 32px;
+                height: 32px;
+                margin: -4px -6px 0 0;
+                padding: 0;
+                border: 0;
+                border-radius: 50%;
+                background: transparent;
+                color: #374151;
+                cursor: pointer;
+
+                &:hover {
+                    background: #F3F4F6;
+                }
+
+                &:focus-visible {
+                    outline: solid 2px #F47838;
+                    outline-offset: 2px;
+                }
+
+                svg {
+                    width: 22px;
+                    height: 22px;
+                }
+            }
+        }
+        // END : Popup header
+
+        // START : Interior / Exterior tabs (mobile only)
+        .wall-tabs {
+            display: flex;
+            margin: 16px -16px 0;
+            border-bottom: solid 1px #F2F2F6;
+
+            @include tabToLarge() {
+                display: none;
+            }
+
+            .wall-tab {
+                flex: 1;
+                margin: 0 0 -1px;
+                padding: 12px 0;
+                border: 0;
+                border-bottom: solid 2px transparent;
+                background: transparent;
+                font-weight: 500;
+                font-size: 14px;
+                line-height: 20px;
+                color: #737373;
+                cursor: pointer;
+
+                &[aria-pressed="true"] {
+                    color: #886744;
+                    border-bottom-color: #896845;
+                }
+            }
+        }
+        // END : Interior / Exterior tabs
+
+        // START : Upload area
+        .upload-area {
+            margin: 16px 0 0;
+
+            @include tabToLarge() {
+                margin: 24px 0 0;
+            }
+
+            // Mobile : one compact row. Desktop : tall drop area (shrinks on short screens)
+            .upload-dropzone {
+                position: relative;
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                min-height: 64px;
+                padding: 12px 16px;
+                border: dashed 1px #828892;
+                border-radius: 12px;
+                background: #FFFFFF;
+                cursor: pointer;
+                transition: border-color 0.15s, background-color 0.15s;
+
+                @include tabToLarge() {
+                    flex-direction: column;
+                    justify-content: center;
+                    height: clamp(120px, 25vh, 200px);
+                    padding: 16px;
+                    border-radius: 16px;
+                }
+
+                &:hover,
+                &.is-dragover {
+                    border-color: #F47838;
+                    background: #FFF8F2;
+                }
+
+                &.has-error {
+                    border-color: #D92D20;
+                }
+
+                &.is-uploading {
+                    cursor: progress;
+                }
+
+                // Keyboard focus on the hidden file input shows on the drop area
+                &:has(.upload-input:focus-visible) {
+                    outline: solid 2px #F47838;
+                    outline-offset: 2px;
+                }
+            }
+
+            // Hidden but still reachable with the keyboard / screen readers
+            .upload-input {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                margin: -1px;
+                padding: 0;
+                border: 0;
+                overflow: hidden;
+                clip: rect(0 0 0 0);
+                white-space: nowrap;
+            }
+
+            .upload-icon {
+                flex-shrink: 0;
+                width: 32px;
+                height: 32px;
+                color: #374151;
+
+                @include tabToLarge() {
+                    width: 48px;
+                    height: 48px;
+                }
+            }
+
+            .upload-text {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                text-align: left;
+
+                @include tabToLarge() {
+                    gap: 4px;
+                    text-align: center;
+                }
+            }
+
+            .upload-title {
+                font-weight: 600;
+                font-size: 14px;
+                line-height: 20px;
+                color: #374151;
+
+                @include tabToLarge() {
+                    font-size: 16px;
+                    line-height: 22px;
+                }
+            }
+
+            .upload-browse {
+                font-weight: 500;
+                font-size: 12px;
+                line-height: 16px;
+                color: #F47838;
+            }
+
+            .upload-hint {
+                font-weight: 400;
+                font-size: 12px;
+                line-height: 16px;
+                color: #6A7282;
+            }
+
+            .upload-mobile {
+                display: block;
+
+                @include tabToLarge() {
+                    display: none;
+                }
+            }
+
+            .upload-desktop {
+                display: none;
+
+                @include tabToLarge() {
+                    display: block;
+                }
+            }
+
+            // START : Upload loader
+            .upload-loader {
+                position: absolute;
+                inset: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                border-radius: inherit;
+                background: rgba(255, 255, 255, 0.92);
+                font-weight: 600;
+                font-size: 13px;
+                line-height: 18px;
+                color: #374151;
+            }
+
+            .upload-spinner {
+                width: 20px;
+                height: 20px;
+                border: solid 2px #F5E6D3;
+                border-top-color: #F47838;
+                border-radius: 50%;
+                animation: wv-spin 0.8s linear infinite;
+            }
+            // END : Upload loader
+
+            // START : Upload error / success message
+            .upload-message {
+                margin: 8px 0 0;
+                font-weight: 500;
+                font-size: 13px;
+                line-height: 18px;
+                text-align: left;
+
+                &.is-error {
+                    color: #D92D20;
+                }
+
+                &.is-success {
+                    color: #027A48;
+                }
+            }
+            // END : Upload error / success message
+        }
+        // END : Upload area
+
+        // START : Templates (room pills + template images)
+        .template-group {
+            margin: 20px 0 0;
+        }
+
+        // Mobile : one scrolling row. Desktop : all pills fit
+        .room-pills {
+            display: flex;
+            gap: 8px;
+            margin: 0 -16px;
+            padding: 2px 16px 12px;
+            overflow-x: auto;
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            @include tabToLarge() {
+                gap: 12px;
+                margin: 0;
+                padding: 2px 0 12px;
+            }
+
+            .room-pill {
+                flex-shrink: 0;
+                padding: 10px 16px;
+                border: solid 1px #EDE5DA;
+                border-radius: 999px;
+                background: #FFFFFF;
+                font-weight: 500;
+                font-size: 14px;
+                line-height: 20px;
+                white-space: nowrap;
+                color: #7D604A;
+                cursor: pointer;
+
+                @include tabToLarge() {
+                    padding: 10px 20px;
+                }
+
+                &:hover {
+                    border-color: #D9C9B6;
+                }
+
+                // Active : dark pill with a thin gold edge
+                &[aria-pressed="true"] {
+                    border-color: transparent;
+                    background:
+                        linear-gradient(180deg, #2C2A28 0%, #5A5958 100%) padding-box,
+                        linear-gradient(180deg, #6F6040 0%, #BCA982 100%) border-box;
+                    box-shadow: 0px 6px 12px 0px rgba(0, 0, 0, 0.15);
+                    color: #FFFFFF;
+                }
+            }
+        }
+
+        // Mobile : 2 columns, portrait images. Desktop : 4 columns, landscape images
+        .template-panel {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 10px;
+            margin: 8px 0 0;
+
+            @include tabToLarge() {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 16px;
+            }
+
+            .template-item {
+                display: block;
+                padding: 0;
+                border: 0;
+                border-radius: 4px;
+                background: transparent;
+                overflow: hidden;
+                cursor: pointer;
+
+                @include tabToLarge() {
+                    border-radius: 8px;
+                }
+
+                &:hover .template-image {
+                    transform: scale(1.03);
+                }
+
+                &[aria-pressed="true"],
+                &:focus-visible {
+                    outline: solid 2px #F47838;
+                    outline-offset: 2px;
+                }
+            }
+
+            // aspect-ratio + background = placeholder while the image loads (no layout shift)
+            .template-image {
+                display: block;
+                width: 100%;
+                height: auto;
+                aspect-ratio: 0.779;
+                object-fit: cover;
+                background-color: #F5E6D3;
+                transition: transform 0.2s;
+
+                @include tabToLarge() {
+                    aspect-ratio: 1.312;
+                }
+            }
+        }
+        // END : Templates
+
+        @media (prefers-reduced-motion: reduce) {
+            &[open] {
+                animation: none;
+            }
+
+            .upload-spinner {
+                animation-duration: 2s;
+            }
+
+            .template-item:hover .template-image {
+                transform: none;
+            }
+        }
+    }
+    // END : Upload popup
+
     //Footer , To move out later
     .visualizer-footer-wrapper {
         text-align: center;
@@ -339,3 +793,27 @@
         }
     }
 }
+
+// START : Upload popup helpers (top level, outside .visualizer-page)
+// Page behind the popup does not scroll while the popup is open (class set by webvisualizer.js)
+html.wv-popup-open {
+    overflow: hidden;
+}
+
+// Slide only (no opacity) : if the animation does not run for any reason, the popup is still visible
+@keyframes wv-popup-in {
+    from {
+        transform: translateY(16px);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes wv-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+// END : Upload popup helpers

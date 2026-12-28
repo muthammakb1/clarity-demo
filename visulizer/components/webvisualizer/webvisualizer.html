@@ -38,7 +38,8 @@
                 <h1>Reimagine your wall colours.</h1>
             </div>
             <div class="wall-select-container">
-                <a href="" class="wall-select">
+                <!-- START : Interior walls card (opens the upload popup on the Interior tab) -->
+                <a href="" class="wall-select" data-wall="interior" aria-haspopup="dialog">
                     <picture>
                         <source media="(min-width:992px)"
                             srcset="https://beta.asianpaints.com/content/dam/web/interior-desk.png">
@@ -57,7 +58,9 @@
                             class="wall-arrow">
                     </div>
                 </a>
-                <a href="" class="wall-select">
+                <!-- END : Interior walls card -->
+                <!-- START : Exterior walls card (opens the upload popup on the Exterior tab) -->
+                <a href="" class="wall-select" data-wall="exterior" aria-haspopup="dialog">
                     <picture>
                         <source media="(min-width:992px)"
                             srcset="https://beta.asianpaints.com/content/dam/web/ex-desk.png">
@@ -75,9 +78,529 @@
                             class="wall-arrow">
                     </div>
                 </a>
+                <!-- END : Exterior walls card -->
             </div>
         </div>
     </div>
+
+
+    <!-- ================================================================== -->
+    <!-- START : Upload popup (opens on click of the Interior / Exterior wall card) -->
+    <!-- Behaviour + validation messages : clientlibs/js/webvisualizer.js         -->
+    <!-- ================================================================== -->
+    <dialog class="upload-popup">
+        <div class="upload-popup-inner">
+
+            <!-- START : Popup header (title + close) -->
+            <div class="upload-popup-header">
+                <h2 class="upload-popup-title">Upload an image or select a template from below</h2>
+                <button type="button" class="upload-popup-close" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+                        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2"
+                            stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <!-- END : Popup header -->
+
+            <!-- START : Interior / Exterior tabs (mobile only, hidden on desktop) -->
+            <div class="wall-tabs">
+                <button type="button" class="wall-tab" data-wall="interior" aria-pressed="true">Interior</button>
+                <button type="button" class="wall-tab" data-wall="exterior" aria-pressed="false">Exterior</button>
+            </div>
+            <!-- END : Interior / Exterior tabs -->
+
+            <!-- START : Upload area (drag & drop or browse; validation in webvisualizer.js) -->
+            <div class="upload-area">
+                <label class="upload-dropzone">
+                    <input type="file" class="upload-input" accept="image/png, image/jpeg">
+                    <svg class="upload-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 13v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" stroke="currentColor"
+                            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="m8 17 4-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                            stroke-linejoin="round" />
+                    </svg>
+                    <span class="upload-text">
+                        <!-- desktop text -->
+                        <span class="upload-title upload-desktop">Drag &amp; drop to upload</span>
+                        <span class="upload-browse upload-desktop">or browse</span>
+                        <!-- mobile text -->
+                        <span class="upload-title upload-mobile">Upload a photo of your room</span>
+                        <span class="upload-hint upload-mobile">PNG or JPEG, up to 3MB</span>
+                    </span>
+
+                    <!-- START : Upload loader (shown by JS only if the upload takes time) -->
+                    <span class="upload-loader" hidden>
+                        <span class="upload-spinner" aria-hidden="true"></span>
+                        <span class="upload-loader-text">Uploading...</span>
+                    </span>
+                    <!-- END : Upload loader -->
+                </label>
+
+                <!-- START : Upload error / success message (text comes from MESSAGES in webvisualizer.js) -->
+                <p class="upload-message" role="status" aria-live="polite" hidden></p>
+                <!-- END : Upload error / success message -->
+            </div>
+            <!-- END : Upload area -->
+
+            <!-- START : INTERIOR templates -->
+            <div class="template-group" data-wall="interior">
+
+                <!-- START : Interior room pills -->
+                <div class="room-pills">
+                    <button type="button" class="room-pill" data-room="bedroom" aria-pressed="true">Bedroom</button>
+                    <button type="button" class="room-pill" data-room="living-room" aria-pressed="false">Living room</button>
+                    <button type="button" class="room-pill" data-room="kitchen" aria-pressed="false">Kitchen</button>
+                    <button type="button" class="room-pill" data-room="dining-room" aria-pressed="false">Dining room</button>
+                </div>
+                <!-- END : Interior room pills -->
+
+                <!-- START : Interior / Bedroom templates -->
+                <div class="template-panel" data-room="bedroom">
+                    <!-- START : Bedroom template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Bedroom template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 1 -->
+                    <!-- START : Bedroom template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Bedroom template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 2 -->
+                    <!-- START : Bedroom template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Bedroom template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 3 -->
+                    <!-- START : Bedroom template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Bedroom template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 4 -->
+                </div>
+                <!-- END : Interior / Bedroom templates -->
+
+                <!-- START : Interior / Living room templates -->
+                <div class="template-panel" data-room="living-room" hidden>
+                    <!-- START : Living room template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Living room template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 1 -->
+                    <!-- START : Living room template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Living room template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 2 -->
+                    <!-- START : Living room template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Living room template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 3 -->
+                    <!-- START : Living room template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Living room template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 4 -->
+                </div>
+                <!-- END : Interior / Living room templates -->
+
+                <!-- START : Interior / Kitchen templates -->
+                <div class="template-panel" data-room="kitchen" hidden>
+                    <!-- START : Kitchen template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Kitchen template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 1 -->
+                    <!-- START : Kitchen template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Kitchen template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 2 -->
+                    <!-- START : Kitchen template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Kitchen template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 3 -->
+                    <!-- START : Kitchen template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Kitchen template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 4 -->
+                </div>
+                <!-- END : Interior / Kitchen templates -->
+
+                <!-- START : Interior / Dining room templates -->
+                <div class="template-panel" data-room="dining-room" hidden>
+                    <!-- START : Dining room template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Dining room template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 1 -->
+                    <!-- START : Dining room template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Dining room template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 2 -->
+                    <!-- START : Dining room template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Dining room template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 3 -->
+                    <!-- START : Dining room template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Dining room template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 4 -->
+                </div>
+                <!-- END : Interior / Dining room templates -->
+
+            </div>
+            <!-- END : INTERIOR templates -->
+
+            <!-- START : EXTERIOR templates (placeholder: same rooms and images as Interior for now - replace later) -->
+            <div class="template-group" data-wall="exterior" hidden>
+
+                <!-- START : Exterior room pills -->
+                <div class="room-pills">
+                    <button type="button" class="room-pill" data-room="bedroom" aria-pressed="true">Bedroom</button>
+                    <button type="button" class="room-pill" data-room="living-room" aria-pressed="false">Living room</button>
+                    <button type="button" class="room-pill" data-room="kitchen" aria-pressed="false">Kitchen</button>
+                    <button type="button" class="room-pill" data-room="dining-room" aria-pressed="false">Dining room</button>
+                </div>
+                <!-- END : Exterior room pills -->
+
+                <!-- START : Exterior / Bedroom templates -->
+                <div class="template-panel" data-room="bedroom">
+                    <!-- START : Bedroom template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Bedroom template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 1 -->
+                    <!-- START : Bedroom template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Bedroom template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 2 -->
+                    <!-- START : Bedroom template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Bedroom template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 3 -->
+                    <!-- START : Bedroom template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Bedroom template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Bedroom template 4 -->
+                </div>
+                <!-- END : Exterior / Bedroom templates -->
+
+                <!-- START : Exterior / Living room templates -->
+                <div class="template-panel" data-room="living-room" hidden>
+                    <!-- START : Living room template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Living room template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 1 -->
+                    <!-- START : Living room template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Living room template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 2 -->
+                    <!-- START : Living room template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Living room template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 3 -->
+                    <!-- START : Living room template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Living room template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Living room template 4 -->
+                </div>
+                <!-- END : Exterior / Living room templates -->
+
+                <!-- START : Exterior / Kitchen templates -->
+                <div class="template-panel" data-room="kitchen" hidden>
+                    <!-- START : Kitchen template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Kitchen template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 1 -->
+                    <!-- START : Kitchen template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Kitchen template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 2 -->
+                    <!-- START : Kitchen template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Kitchen template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 3 -->
+                    <!-- START : Kitchen template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Kitchen template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Kitchen template 4 -->
+                </div>
+                <!-- END : Exterior / Kitchen templates -->
+
+                <!-- START : Exterior / Dining room templates -->
+                <div class="template-panel" data-room="dining-room" hidden>
+                    <!-- START : Dining room template 1 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/one-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/one-desk.png" width="672" height="512"
+                                alt="Dining room template 1" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 1 -->
+                    <!-- START : Dining room template 2 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/two-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/two-desk.png" width="672" height="512"
+                                alt="Dining room template 2" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 2 -->
+                    <!-- START : Dining room template 3 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/three-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/three-desk.png" width="672" height="512"
+                                alt="Dining room template 3" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 3 -->
+                    <!-- START : Dining room template 4 -->
+                    <button type="button" class="template-item" aria-pressed="false">
+                        <picture>
+                            <source media="(min-width:992px)" width="672" height="512"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-desk.png">
+                            <source media="(min-width:320px)" width="692" height="888"
+                                srcset="https://beta.asianpaints.com/content/dam/web/four-mob.png">
+                            <img loading="lazy" src="https://beta.asianpaints.com/content/dam/web/four-desk.png" width="672" height="512"
+                                alt="Dining room template 4" class="template-image">
+                        </picture>
+                    </button>
+                    <!-- END : Dining room template 4 -->
+                </div>
+                <!-- END : Exterior / Dining room templates -->
+
+            </div>
+            <!-- END : EXTERIOR templates -->
+
+        </div>
+    </dialog>
+    <!-- END : Upload popup -->
 
 
     <!--Footer To move out later-->
