@@ -30,9 +30,12 @@
                 flex: 1;
                 align-self: center;
 
+                //width/height attributes on the img + height auto reserve the logo's space
+                //before it loads, so the header does not grow and push the page down
                 img {
                     max-width: 90px;
                     width: 100%;
+                    height: auto;
 
                     @include tabToLarge() {
                         max-width: 160px;
@@ -71,8 +74,11 @@
     .visualizer-step-1 {
         padding: 24px 12px 72px;
 
+        //Desktop : the whole page fits the screen height without scrolling.
+        //Spacing scales with the screen height (design values at 800px tall),
+        //and .wall-select-container limits the card width by the screen height.
         @include tabToLarge() {
-            padding: 48px 45px;
+            padding: clamp(16px, 6vh, 48px) 45px;
         }
 
         .login-details {
@@ -132,7 +138,7 @@
                 align-items: center;
                 column-gap: 12px;
                 row-gap: 24px;
-                margin: 50px 0 0;
+                margin: clamp(16px, 6.25vh, 50px) 0 0;
                 padding-right: clamp(0px, calc(7vw - 45px), 57px);
             }
 
@@ -176,7 +182,10 @@
                     flex: 1 1 600px;
                     flex-direction: row;
                     gap: 32px;
-                    max-width: 906px;
+                    //Card height grows with card width (image ratio 1.39), so the width is capped by the
+                    //screen height: 227vh - 870px leaves room for header, greeting, spacing and footer.
+                    //906px = the design width of both cards (437px each) + gap.
+                    max-width: clamp(400px, calc(227vh - 870px), 906px);
                 }
 
                 a.wall-select {
@@ -197,13 +206,17 @@
                         display: block;
                     }
 
+                    //aspect-ratio reserves the image space; the background is the placeholder
+                    //shown while the (large) image loads. The images have rounded corners baked in
+                    //(38px on 1648 x 1184), so the radius is in % to match them at any size.
                     img.wall-image {
                         display: block;
                         width: 100%;
                         height: auto;
                         aspect-ratio: 1.39;
                         object-fit: cover;
-                        border-radius: 6px;
+                        border-radius: 2.3% / 3.2%;
+                        background-color: #F5E6D3;
                     }
 
                     .wall-details {
@@ -211,10 +224,10 @@
                         justify-content: space-between;
                         align-items: center;
                         gap: 12px;
-                        padding: 17px 12px 8px 8px;
+                        padding: 17px 7px 8px 8px;
 
                         @include tabToLarge() {
-                            padding: 22px 16px 11px 10px;
+                            padding: 22px 10px 11px 10px;
                         }
 
                         p {
@@ -239,14 +252,17 @@
                             }
                         }
 
-                        svg.wall-arrow {
+                        //arrow_forward.png has transparent padding around the arrow (~2/3 of the image),
+                        //so the image is larger than the visible arrow (22px mobile, 27px desktop)
+                        img.wall-arrow {
+                            display: block;
                             flex-shrink: 0;
-                            width: 22px;
-                            height: 22px;
+                            width: 32px;
+                            height: 32px;
 
                             @include tabToLarge() {
-                                width: 28px;
-                                height: 28px;
+                                width: 40px;
+                                height: 40px;
                             }
                         }
                     }
