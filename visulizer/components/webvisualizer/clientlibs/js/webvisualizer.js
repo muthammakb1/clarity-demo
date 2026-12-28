@@ -1,9 +1,12 @@
 /* =====================================================================
- * Web Visualizer : landing page + upload popup (jQuery)
+ * Web Visualizer : landing page + upload popup + Your Visualisations (jQuery)
  *
  * - Click on the Interior / Exterior wall card opens the upload popup
  * - Upload : drag & drop or browse, validated before it is accepted
  * - Templates : room pills switch the template list, a click selects one
+ * - "Your Visualisations" button shows the saved list, Back shows the landing view
+ *   again (show / hide only, the URL does not change). The cards are plain HTML
+ *   appended from a dummy list for now : see "Your Visualisations".
  *
  * When an image is chosen (uploaded or template) the jQuery event
  * "webvisualizer:imageselected" is triggered on .visualizer-page
@@ -11,7 +14,7 @@
  *   $(document).on('webvisualizer:imageselected', function (event, detail) { ... });
  *
  * Needs jQuery on the page (loaded before this clientlib).
- * Uses let (ES2015) : the clientlib minifier must accept ES2015 (see jsProcessor in clientlibs/.content.xml).
+ * Uses let and template strings (ES2015) : the clientlib minifier must accept ES2015 (see jsProcessor in clientlibs/.content.xml).
  * ===================================================================== */
 (function ($) {
     'use strict';
@@ -47,7 +50,10 @@
         corruptFile: 'This image could not be opened. It may be damaged, please try another one.',
         readError: 'We could not read this file. Please try again.',
         uploadError: 'Upload failed. Please check your connection and try again.',
-        success: '{fileName} uploaded.'
+        success: '{fileName} uploaded.',
+
+        // Your Visualisations
+        deleteConfirm: 'Delete this visualisation?'
     };
     /* END : Error / success messages */
 
@@ -397,12 +403,161 @@
     /* END : Visualiser */
 
 
+    /* ===============================================================
+     * START : Your Visualisations
+     * Show / hide only (no URL change). The cards are plain HTML
+     * (getSavedCardHtml) appended into .saved-grid.
+     * =============================================================== */
+
+    /* ---------------------------------------------------------------
+     * START : Dummy list (TEMPORARY : replace with the API response)
+     * Each item : { name, imageUrl }
+     * --------------------------------------------------------------- */
+    let DUMMY_SAVED_LIST = [
+        { name: 'Visualisation 1', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-1.png' },
+        { name: 'Visualisation 2', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-2.png' },
+        { name: 'Visualisation 3', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-3.png' },
+        { name: 'Visualisation 4', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-1.png' },
+        { name: 'Visualisation 5', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-2.png' },
+        { name: 'Visualisation 6', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-3.png' },
+        { name: 'Visualisation 7', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-1.png' },
+        { name: 'Visualisation 8', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-2.png' },
+        { name: 'Visualisation 9', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-3.png' },
+        { name: 'Visualisation 10', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-1.png' },
+        { name: 'Visualisation 11', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-2.png' },
+        { name: 'Visualisation 12', imageUrl: 'https://beta.asianpaints.com/content/dam/web/dummy-3.png' }
+    ];
+    /* END : Dummy list */
+
+
+    /* ---------------------------------------------------------------
+     * START : Card HTML (one card per item)
+     * escapeHtml keeps names / URLs from the API from breaking the HTML.
+     * --------------------------------------------------------------- */
+    function escapeHtml(value) {
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function getSavedCardHtml(item) {
+        let name = escapeHtml(item.name);
+        let imageUrl = escapeHtml(item.imageUrl);
+
+        return `
+            <!-- START : Saved card -->
+            <div class="saved-card">
+                <img class="saved-card-image" src="${imageUrl}" alt="${name}" loading="lazy">
+
+                <!-- START : Delete (top right) -->
+                <button type="button" class="saved-card-delete" aria-label="Delete ${name}">
+                    <img src="https://beta.asianpaints.com/content/dam/web/delete-white.png" alt="" width="26" height="26">
+                </button>
+                <!-- END : Delete -->
+
+                <!-- START : Edit (bottom left) -->
+                <button type="button" class="saved-card-edit" aria-label="Edit ${name}">
+                    <img src="https://beta.asianpaints.com/content/dam/web/black-edit.png" alt="" width="41" height="33">
+                </button>
+                <!-- END : Edit -->
+
+                <!-- START : Download (bottom right) -->
+                <a class="saved-card-download" href="${imageUrl}" download target="_blank" rel="noopener" aria-label="Download ${name}">
+                    <img src="https://beta.asianpaints.com/content/dam/web/black-download.png" alt="" width="41" height="33">
+                </a>
+                <!-- END : Download -->
+            </div>
+            <!-- END : Saved card -->`;
+    }
+    /* END : Card HTML */
+
+
+    /* ---------------------------------------------------------------
+     * START : Your Visualisations view
+     * --------------------------------------------------------------- */
+    function initSavedView($page) {
+        let $landing = $page.find('.visualizer-step-1');
+        let $saved = $page.find('.visualizer-saved');
+        let $grid = $saved.find('.saved-grid');
+        let $empty = $saved.find('.saved-empty');
+        let isListAdded = false;
+
+        if (!$saved.length) {
+            return;
+        }
+
+        /* ----- START : Add the cards ----- */
+        function addSavedCards(items) {
+            let html = '';
+            $.each(items, function (index, item) {
+                html += getSavedCardHtml(item);
+            });
+            $grid.html(html);
+            $empty.prop('hidden', items.length > 0);
+        }
+        /* ----- END : Add the cards ----- */
+
+        /* ----- START : Show / hide ----- */
+        function showSavedView(show) {
+            $page.toggleClass('is-saved-view', show);
+            $landing.prop('hidden', show);
+            $saved.prop('hidden', !show);
+            window.scrollTo(0, 0);
+
+            if (show && !isListAdded) {
+                addSavedCards(DUMMY_SAVED_LIST); // LATER : call with the API response instead
+                isListAdded = true;
+            }
+        }
+
+        // "Your Visualisations" button : show the list
+        $page.on('click', '.your-visualization-button', function (event) {
+            event.preventDefault();
+            showSavedView(true);
+        });
+
+        // Back (desktop button / mobile arrow) : back to the landing view
+        $page.on('click', '.header-back-button, .header-back-arrow', function (event) {
+            event.preventDefault();
+            showSavedView(false);
+        });
+        /* ----- END : Show / hide ----- */
+
+        /* ----- START : Card buttons ----- */
+        // Edit : LATER open the visualiser editor for this card
+        $grid.on('click', '.saved-card-edit', function () {
+            let imageUrl = $(this).closest('.saved-card').find('.saved-card-image').attr('src');
+            $page.trigger('webvisualizer:editvisualisation', [imageUrl]);
+        });
+
+        // Delete : LATER call the delete API for this card
+        $grid.on('click', '.saved-card-delete', function () {
+            if (!window.confirm(MESSAGES.deleteConfirm)) {
+                return;
+            }
+            $(this).closest('.saved-card').remove();
+            $empty.prop('hidden', $grid.children('.saved-card').length > 0);
+        });
+
+        // Download : a plain <a download> link, no JS needed
+        /* ----- END : Card buttons ----- */
+    }
+    /* END : Your Visualisations view */
+    /* ===============================================================
+     * END : Your Visualisations
+     * =============================================================== */
+
+
     /* ---------------------------------------------------------------
      * START : Init (on DOM ready)
      * --------------------------------------------------------------- */
     $(function () {
         $('.visualizer-page').each(function (index) {
             initVisualizer($(this), index);
+            initSavedView($(this));
         });
     });
     /* END : Init */

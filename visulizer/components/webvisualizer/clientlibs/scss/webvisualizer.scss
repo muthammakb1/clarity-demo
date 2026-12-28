@@ -14,8 +14,24 @@
         flex: 1 0 auto;
     }
 
+    // Views are switched with the hidden attribute (webvisualizer.js)
+    .visualizer-step-1[hidden],
+    .visualizer-saved[hidden] {
+        display: none !important;
+    }
+
+    // START : Your Visualisations view - desktop : header + footer always on screen,
+    // only the middle (.visualizer-saved) scrolls
+    &.is-saved-view {
+        @include tabToLarge() {
+            height: 100vh;
+        }
+    }
+    // END : Your Visualisations view - desktop
+
     //Header , Move out later
     .visualizer-header-wrapper {
+        flex-shrink: 0;
         background: #EEE8E2;
         padding: 16px 14px 22px 14px;
 
@@ -67,8 +83,101 @@
                 text-align: right;
                 align-self: center;
             }
+
+            // START : Header - Your Visualisations view elements (hidden on the landing view)
+            .header-title-saved,
+            .header-back-arrow,
+            .header-back-container {
+                display: none;
+            }
+
+            .header-back-arrow {
+                flex-shrink: 0;
+                align-self: center;
+                align-items: center;
+                justify-content: center;
+                width: 24px;
+                height: 24px;
+                margin: 0 16px 0 0;
+
+                img {
+                    display: block;
+                    width: 24px;
+                    height: 24px;
+                }
+            }
+
+            .header-back-container {
+                flex: 1;
+                align-self: center;
+                text-align: right;
+            }
+
+            a.header-back-button {
+                display: inline-block;
+                padding: 9px 24px;
+                border: solid 1px #000000;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: 14px;
+                line-height: 20px;
+                letter-spacing: 0px;
+                color: #000000;
+                text-decoration: none;
+            }
+            // END : Header - Your Visualisations view elements
         }
     }
+
+    // START : Header in the Your Visualisations view
+    // Desktop : logo | "Your Visualisations" | Back.  Mobile : back arrow + "Your Visualisations"
+    &.is-saved-view .visualizer-header-wrapper .header-block {
+        .header-title-home,
+        a.close-icon {
+            display: none;
+        }
+
+        .header-title-saved {
+            display: inline;
+        }
+
+        a.web-logo {
+            display: none;
+
+            @include tabToLarge() {
+                display: block;
+            }
+        }
+
+        .header-back-arrow {
+            display: flex;
+
+            @include tabToLarge() {
+                display: none;
+            }
+        }
+
+        .header-back-container {
+            @include tabToLarge() {
+                display: block;
+            }
+        }
+
+        p.header-title {
+            text-align: left;
+            font-size: 16px;
+            line-height: 24px;
+            letter-spacing: -0.3px;
+
+            @include tabToLarge() {
+                text-align: center;
+                font-size: 18px;
+                line-height: 100%;
+                letter-spacing: -0.4px;
+            }
+        }
+    }
+    // END : Header in the Your Visualisations view
 
     //Step 1 : Landing page (Interior / Exterior selection)
     .visualizer-step-1 {
@@ -270,6 +379,159 @@
             }
         }
     }
+
+    // =================================================================
+    // START : Your Visualisations view (.visualizer-saved)
+    // Cards are added by webvisualizer.js (getSavedCardHtml).
+    // Mobile : 2 portrait cards per row, page scrolls.
+    // Desktop : 4 landscape cards per row, only this area scrolls.
+    // =================================================================
+    .visualizer-saved {
+        flex: 1 0 auto;
+        padding: 16px 14px 32px;
+
+        @include tabToLarge() {
+            flex: 1 1 auto;
+            min-height: 0;
+            padding: 44px 56px 40px;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        // START : Empty message
+        .saved-empty {
+            margin: 0;
+            padding: 48px 16px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 14px;
+            line-height: 20px;
+            color: #6A7282;
+
+            &[hidden] {
+                display: none;
+            }
+        }
+        // END : Empty message
+
+        // START : Cards grid
+        .saved-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+
+            @include tabToLarge() {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+        }
+        // END : Cards grid
+
+        // START : Card
+        // Fixed ratio + background = placeholder while the image loads (no layout shift).
+        // Images keep their own shape (contain) on the card background, as in the design.
+        .saved-card {
+            position: relative;
+            aspect-ratio: 0.75;
+            border-radius: 6px;
+            overflow: hidden;
+            background: #FFFFFF;
+            box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.1);
+
+            @include tabToLarge() {
+                aspect-ratio: 1.49;
+                border-radius: 8px;
+                background: linear-gradient(180deg, #FFEED9 0%, #ECEBEA 100%);
+                box-shadow: 0px 4px 20px 0px rgba(0, 0, 0, 0.06);
+            }
+
+            .saved-card-image {
+                display: block;
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+            // Delete / edit are <button>s, download is an <a download>
+            .saved-card-delete,
+            .saved-card-edit,
+            .saved-card-download {
+                position: absolute;
+                padding: 0;
+                border: 0;
+                background: transparent;
+                line-height: 0;
+                cursor: pointer;
+
+                &:focus-visible {
+                    outline: solid 2px #F47838;
+                    outline-offset: 2px;
+                }
+            }
+
+            // Delete : delete-white.png (white circle with a red bin), top right
+            .saved-card-delete {
+                top: 6px;
+                right: 6px;
+                width: 24px;
+                height: 24px;
+                border-radius: 50%;
+                box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
+
+                @include tabToLarge() {
+                    top: 8px;
+                    right: 8px;
+                    width: 26px;
+                    height: 26px;
+                }
+
+                img {
+                    display: block;
+                    width: 100%;
+                    height: 100%;
+                }
+            }
+
+            // Edit (bottom left) + download (bottom right) : black-edit.png / black-download.png
+            .saved-card-edit,
+            .saved-card-download {
+                bottom: 8px;
+                border-radius: 999px;
+
+                @include tabToLarge() {
+                    bottom: 10px;
+                }
+
+                img {
+                    display: block;
+                    width: 36px;
+                    height: auto;
+
+                    @include tabToLarge() {
+                        width: 41px;
+                    }
+                }
+            }
+
+            .saved-card-edit {
+                left: 8px;
+
+                @include tabToLarge() {
+                    left: 10px;
+                }
+            }
+
+            .saved-card-download {
+                right: 8px;
+
+                @include tabToLarge() {
+                    right: 10px;
+                }
+            }
+        }
+        // END : Card
+    }
+    // END : Your Visualisations view
 
     // =================================================================
     // START : Upload popup (<dialog>, opened by webvisualizer.js)
@@ -727,6 +989,7 @@
 
     //Footer , To move out later
     .visualizer-footer-wrapper {
+        flex-shrink: 0;
         text-align: center;
         width: 100%;
 

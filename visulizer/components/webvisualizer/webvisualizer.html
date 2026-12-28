@@ -3,7 +3,14 @@
 
     <!--Header , To move out later-->
     <header class="visualizer-header-wrapper main">
+        <!-- Header shows the landing view by default; in the "Your Visualisations" view
+             (.visualizer-page.is-saved-view, set by webvisualizer.js) the title changes and Back replaces the close icon -->
         <div class="header-block">
+            <!-- START : Back arrow (Your Visualisations view, mobile only) -->
+            <a href="" class="header-back-arrow" aria-label="Back">
+                <img src="https://beta.asianpaints.com/content/dam/web/back-icon.png" alt="" width="24" height="24">
+            </a>
+            <!-- END : Back arrow -->
             <a href="" tabindex="" class="web-logo">
                 <picture>
                     <source media="(min-width:992px)"
@@ -15,11 +22,21 @@
                         title="" class="banner-image">
                 </picture>
             </a>
-            <p>VISUALISER</p>
+            <!-- START : Header title (one text per view) -->
+            <p class="header-title">
+                <span class="header-title-home">VISUALISER</span>
+                <span class="header-title-saved">Your Visualisations</span>
+            </p>
+            <!-- END : Header title -->
             <a class="close-icon" href="">
                 <img src="https://beta.asianpaints.com/content/dam/web/close_icon_visulaizer.svg" alt="Close"
                     width="16" height="16" />
             </a>
+            <!-- START : Back button (Your Visualisations view, desktop only) -->
+            <div class="header-back-container">
+                <a href="" class="header-back-button">Back</a>
+            </div>
+            <!-- END : Back button -->
         </div>
     </header>
 
@@ -30,6 +47,7 @@
                 <p>Hello, <span>Raj</span></p>
             </div>
             <div class="your-visualization-button-container">
+                <!-- Opens the "Your Visualisations" view (webvisualizer.js) -->
                 <a href="" class="your-visualization-button">Your Visualisations</a>
             </div>
         </div>
@@ -82,6 +100,26 @@
             </div>
         </div>
     </div>
+
+
+    <!-- ================================================================== -->
+    <!-- START : Your Visualisations view (opens on click of "Your Visualisations")  -->
+    <!-- Shown / hidden by webvisualizer.js (no URL change). The cards are added  -->
+    <!-- into .saved-grid by webvisualizer.js (see "Your Visualisations").         -->
+    <!-- Desktop : only this area scrolls, header and footer stay on screen.       -->
+    <!-- ================================================================== -->
+    <div class="visualizer-saved main" hidden>
+
+        <!-- START : Empty message (shown when there are no cards) -->
+        <p class="saved-empty" hidden>You have no saved visualisations yet.</p>
+        <!-- END : Empty message -->
+
+        <!-- START : Saved visualisation cards (added by JS) -->
+        <div class="saved-grid"></div>
+        <!-- END : Saved visualisation cards -->
+
+    </div>
+    <!-- END : Your Visualisations view -->
 
 
     <!-- ================================================================== -->
